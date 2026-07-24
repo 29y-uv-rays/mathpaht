@@ -1,0 +1,364 @@
+{
+  "subject": "Mathematics (Additional Mathematics, Y3RP 2026)",
+  "major_topics": [
+    {
+      "id": "surds",
+      "name": "Surds",
+      "description": "Definition, simplification, and manipulation of irrational roots; rationalisation and surd equations.",
+      "prerequisites": [],
+      "subtopics": [
+        {
+          "id": "surds_definition_operations",
+          "name": "Definition and Operation of Surds",
+          "concepts": ["irrational numbers", "simplifying surds", "adding/subtracting like surds", "multiplying surds"],
+          "skills": ["simplify surd expressions", "combine like surds"],
+          "formulas_and_methods": ["sqrt(ab) = sqrt(a)*sqrt(b)"],
+          "common_mistakes": ["treating sqrt(a)+sqrt(b) as sqrt(a+b)"],
+          "difficulty": "foundation"
+        },
+        {
+          "id": "surds_rationalisation_equations",
+          "name": "Rationalisation and Surd Equations",
+          "concepts": ["rationalising denominators", "conjugates", "solving surd equations"],
+          "skills": ["rationalise single/binomial surd denominators", "solve and verify surd equations"],
+          "formulas_and_methods": ["multiply by conjugate"],
+          "common_mistakes": ["not checking for extraneous roots after squaring"],
+          "difficulty": "basic"
+        }
+      ]
+    },
+    {
+      "id": "indices_logarithms",
+      "name": "Indices, Logarithms, Exponential & Log Functions",
+      "description": "Laws of indices, logarithms, exponential/log equations and graphs.",
+      "prerequisites": ["surds"],
+      "subtopics": [
+        {
+          "id": "indices_laws",
+          "name": "Laws of Indices",
+          "concepts": ["exponent rules"],
+          "skills": ["simplify index expressions", "solve index equations"],
+          "formulas_and_methods": ["a^m*a^n=a^(m+n)", "(a^m)^n=a^(mn)", "a^0=1", "a^-n=1/a^n"],
+          "common_mistakes": ["adding exponents of different bases"],
+          "difficulty": "foundation"
+        },
+        {
+          "id": "logarithms",
+          "name": "Logarithms",
+          "concepts": ["log laws", "change of base"],
+          "skills": ["simplify/solve log expressions and equations"],
+          "formulas_and_methods": ["log_a(xy)=log_a x + log_a y", "log_a(x/y)=log_a x - log_a y", "log_a(x^n)=n*log_a x"],
+          "common_mistakes": ["ignoring domain restrictions"],
+          "difficulty": "intermediate"
+        },
+        {
+          "id": "exp_log_equations",
+          "name": "Exponential and Logarithmic Equations",
+          "concepts": ["solving a^x=b"],
+          "skills": ["solve exponential/log equations"],
+          "formulas_and_methods": ["take logs of both sides"],
+          "common_mistakes": ["not checking extraneous log solutions"],
+          "difficulty": "intermediate"
+        },
+        {
+          "id": "exp_log_graphs",
+          "name": "Exponential and Log Graphs",
+          "concepts": ["asymptotes", "growth/decay shape"],
+          "skills": ["sketch and interpret exp/log graphs"],
+          "formulas_and_methods": [],
+          "common_mistakes": ["missing the asymptote"],
+          "difficulty": "intermediate"
+        }
+      ]
+    },
+    {
+      "id": "quadratic_functions",
+      "name": "Quadratic Functions",
+      "description": "Maximum/minimum values, graphs, inequalities, and nature of roots of quadratics.",
+      "prerequisites": ["surds"],
+      "subtopics": [
+        {
+          "id": "quad_max_min",
+          "name": "Max and Min Values",
+          "concepts": ["completing the square", "vertex form"],
+          "skills": ["convert to vertex form", "state max/min value"],
+          "formulas_and_methods": ["a(x-h)^2 + k"],
+          "common_mistakes": ["sign errors completing the square"],
+          "difficulty": "basic"
+        },
+        {
+          "id": "quad_graphs",
+          "name": "Graphs of Quadratic Functions",
+          "concepts": ["concavity", "intercepts", "turning point"],
+          "skills": ["sketch parabolas accurately"],
+          "formulas_and_methods": [],
+          "common_mistakes": ["wrong direction of opening"],
+          "difficulty": "basic"
+        },
+        {
+          "id": "quad_inequalities",
+          "name": "Quadratic Inequalities",
+          "concepts": ["sign diagrams"],
+          "skills": ["solve quadratic inequalities"],
+          "formulas_and_methods": [],
+          "common_mistakes": ["boundary inclusion/exclusion errors"],
+          "difficulty": "intermediate"
+        },
+        {
+          "id": "nature_of_roots",
+          "name": "Nature of Roots",
+          "concepts": ["discriminant"],
+          "skills": ["determine root type without full solving"],
+          "formulas_and_methods": ["b^2 - 4ac"],
+          "common_mistakes": ["sign errors in substitution"],
+          "difficulty": "intermediate"
+        }
+      ]
+    },
+    {
+      "id": "graphical_solutions",
+      "name": "Graphical Solutions",
+      "description": "Reading and applying graphs of basic functions to solve equations and model real-world contexts.",
+      "prerequisites": ["surds", "quadratic_functions"],
+      "subtopics": [
+        {
+          "id": "graphs_basic_functions",
+          "name": "Graphs of Basic Functions",
+          "concepts": ["linear", "quadratic", "cubic", "reciprocal graph shapes"],
+          "skills": ["sketch standard graphs", "identify key features"],
+          "formulas_and_methods": [],
+          "common_mistakes": ["confusing transformation effects"],
+          "difficulty": "foundation"
+        },
+        {
+          "id": "graphical_solutions_equations",
+          "name": "Graphical Solutions of Equations",
+          "concepts": ["intersection points as solutions"],
+          "skills": ["read solutions from graphs", "set up simultaneous graphical solutions"],
+          "formulas_and_methods": [],
+          "common_mistakes": ["misreading axis scale"],
+          "difficulty": "basic"
+        },
+        {
+          "id": "graphs_real_world",
+          "name": "Applications of Graphs in Real-World Contexts",
+          "concepts": ["modelling real scenarios with graphs"],
+          "skills": ["translate word problems into graphs", "interpret graph features in context"],
+          "formulas_and_methods": [],
+          "common_mistakes": ["ignoring units/context when reading values"],
+          "difficulty": "intermediate"
+        }
+      ]
+    },
+    {
+      "id": "coordinate_geometry",
+      "name": "Coordinate Geometry",
+      "description": "Gradient, midpoint, distance, line equations, area of plane figures, ratio theorem, and equation of a circle.",
+      "prerequisites": ["quadratic_functions"],
+      "subtopics": [
+        {
+          "id": "line_basics",
+          "name": "Gradient, Midpoint, Distance, Equation of Line",
+          "concepts": ["gradient", "midpoint", "distance", "line equation"],
+          "skills": ["find gradient/midpoint/distance/equation"],
+          "formulas_and_methods": ["m=(y2-y1)/(x2-x1)", "distance formula", "midpoint formula"],
+          "common_mistakes": ["mixing up coordinate order"],
+          "difficulty": "foundation"
+        },
+        {
+          "id": "area_ratio_theorem",
+          "name": "Area of Plane Figures, Ratio Theorem, Quadrilaterals",
+          "concepts": ["polygon area from coordinates", "section/ratio formula"],
+          "skills": ["compute area from vertices", "find point dividing segment in given ratio"],
+          "formulas_and_methods": ["shoelace-type area formula", "ratio theorem"],
+          "common_mistakes": ["reversed ratio application"],
+          "difficulty": "intermediate"
+        },
+        {
+          "id": "equation_of_circle",
+          "name": "Equation of a Circle",
+          "concepts": ["standard and general form"],
+          "skills": ["find centre/radius", "write circle equation", "complete the square from general form"],
+          "formulas_and_methods": ["(x-a)^2 + (y-b)^2 = r^2"],
+          "common_mistakes": ["sign error on centre coordinates"],
+          "difficulty": "intermediate"
+        }
+      ]
+    },
+    {
+      "id": "circle_geometry",
+      "name": "Circle Geometry",
+      "description": "Symmetric and angle properties of circles, cyclic quadrilaterals, and tangents.",
+      "prerequisites": [],
+      "subtopics": [
+        {
+          "id": "circle_symmetric_properties",
+          "name": "Symmetric Properties of Circles",
+          "concepts": ["perpendicular bisector of chord", "equal chords"],
+          "skills": ["apply symmetry properties to find lengths"],
+          "formulas_and_methods": ["perpendicular from centre bisects chord"],
+          "common_mistakes": ["assuming properties without justification"],
+          "difficulty": "foundation"
+        },
+        {
+          "id": "circle_angle_properties",
+          "name": "Angle Properties of Circles",
+          "concepts": ["angle at centre", "angle in semicircle", "angles in same segment"],
+          "skills": ["find unknown angles with reasons"],
+          "formulas_and_methods": ["angle at centre = 2x angle at circumference", "angle in semicircle = 90 degrees"],
+          "common_mistakes": ["applying theorem to angles on different arcs"],
+          "difficulty": "basic"
+        },
+        {
+          "id": "cyclic_quadrilaterals",
+          "name": "Cyclic Quadrilaterals",
+          "concepts": ["opposite angles supplementary"],
+          "skills": ["solve for unknown angles", "prove concyclic points"],
+          "formulas_and_methods": ["opposite angles sum to 180 degrees"],
+          "common_mistakes": ["confusing with parallelogram properties"],
+          "difficulty": "intermediate"
+        },
+        {
+          "id": "tangents",
+          "name": "Tangents",
+          "concepts": ["tangent-radius perpendicularity", "tangent-chord angle", "two-tangent theorem"],
+          "skills": ["find angles/lengths involving tangents"],
+          "formulas_and_methods": ["tangent perpendicular to radius", "tangents from external point equal"],
+          "common_mistakes": ["forgetting tangent-radius right angle"],
+          "difficulty": "advanced"
+        }
+      ]
+    },
+    {
+      "id": "binomial_theorem",
+      "name": "Binomial Theorem",
+      "description": "Binomial expansion and its applications.",
+      "prerequisites": ["surds"],
+      "subtopics": [
+        {
+          "id": "binomial_theorem_core",
+          "name": "Binomial Theorem",
+          "concepts": ["nCr notation", "Pascal's triangle", "general term"],
+          "skills": ["expand binomials to a given power"],
+          "formulas_and_methods": ["(a+b)^n = sum of nCr a^(n-r) b^r"],
+          "common_mistakes": ["off-by-one indexing", "sign errors with negative terms"],
+          "difficulty": "intermediate"
+        },
+        {
+          "id": "binomial_applications",
+          "name": "Applications of Binomial Theorem",
+          "concepts": ["finding specific term/coefficient"],
+          "skills": ["find coefficient of x^k in an expansion"],
+          "formulas_and_methods": [],
+          "common_mistakes": ["misidentifying r for the desired term"],
+          "difficulty": "advanced"
+        }
+      ]
+    },
+    {
+      "id": "trigonometry_ratios_rules",
+      "name": "Trigonometry — Ratios, Rules, Bearings",
+      "description": "Right-triangle trig ratios, sine/cosine rule, area of triangle, bearings, elevation/depression.",
+      "prerequisites": ["coordinate_geometry"],
+      "subtopics": [
+        {
+          "id": "trig_ratios",
+          "name": "Trigonometric Ratios",
+          "concepts": ["SOH-CAH-TOA"],
+          "skills": ["find missing sides/angles in right triangles"],
+          "formulas_and_methods": ["sin, cos, tan definitions"],
+          "common_mistakes": ["using wrong ratio for given sides"],
+          "difficulty": "foundation"
+        },
+        {
+          "id": "sine_cosine_rule",
+          "name": "Sine Rule, Cosine Rule, Area of Triangle",
+          "concepts": ["oblique triangle solving", "ambiguous case"],
+          "skills": ["solve triangles SSA/SAS/SSS", "find area"],
+          "formulas_and_methods": ["a/sinA=b/sinB=c/sinC", "c^2=a^2+b^2-2ab*cosC", "Area=(1/2)ab*sinC"],
+          "common_mistakes": ["missing ambiguous second solution"],
+          "difficulty": "intermediate"
+        },
+        {
+          "id": "bearings_elevation",
+          "name": "Bearings, Angle of Elevation and Depression",
+          "concepts": ["three-figure bearings", "elevation/depression angles"],
+          "skills": ["solve navigation/height problems"],
+          "formulas_and_methods": [],
+          "common_mistakes": ["bearing measured from wrong reference direction"],
+          "difficulty": "advanced"
+        }
+      ]
+    },
+    {
+      "id": "circular_measure",
+      "name": "Circular Measure",
+      "description": "Radian measure, arc length, and sector/segment area.",
+      "prerequisites": ["trigonometry_ratios_rules"],
+      "subtopics": [
+        {
+          "id": "circular_measure_core",
+          "name": "Circular Measure",
+          "concepts": ["radians", "arc length", "sector area"],
+          "skills": ["convert degrees/radians", "compute arc length and sector area"],
+          "formulas_and_methods": ["s=r*theta", "A=(1/2)r^2*theta"],
+          "common_mistakes": ["using degrees instead of radians"],
+          "difficulty": "intermediate"
+        }
+      ]
+    },
+    {
+      "id": "trig_functions_identities",
+      "name": "Trigonometric Functions, Identities & Equations",
+      "description": "Graphs of trig functions, trig equations, fundamental identities, addition and double-angle formulae.",
+      "prerequisites": ["circular_measure"],
+      "subtopics": [
+        {
+          "id": "trig_graphs",
+          "name": "Graphs of Trigonometric Functions",
+          "concepts": ["amplitude", "period", "phase shift"],
+          "skills": ["sketch transformed trig graphs"],
+          "formulas_and_methods": ["y=A sin(Bx+C)+D"],
+          "common_mistakes": ["incorrect period calculation"],
+          "difficulty": "intermediate"
+        },
+        {
+          "id": "trig_equations",
+          "name": "Trigonometric Equations",
+          "concepts": ["solving within a domain"],
+          "skills": ["solve trig equations for a given range"],
+          "formulas_and_methods": [],
+          "common_mistakes": ["missing solutions in range"],
+          "difficulty": "advanced"
+        },
+        {
+          "id": "trig_identities",
+          "name": "Fundamental Trigonometric Identities",
+          "concepts": ["Pythagorean identity", "quotient identity"],
+          "skills": ["prove/simplify identities"],
+          "formulas_and_methods": ["sin^2(theta)+cos^2(theta)=1", "tan(theta)=sin(theta)/cos(theta)"],
+          "common_mistakes": ["working both sides at once"],
+          "difficulty": "advanced"
+        },
+        {
+          "id": "addition_formulae",
+          "name": "Addition Formulae",
+          "concepts": ["sin/cos/tan of sum/difference"],
+          "skills": ["expand/simplify using addition formulae"],
+          "formulas_and_methods": ["sin(A+/-B)=sinAcosB +/- cosAsinB"],
+          "common_mistakes": ["sign errors"],
+          "difficulty": "advanced"
+        },
+        {
+          "id": "double_angle",
+          "name": "Double Angle Formulae",
+          "concepts": ["sin2A, cos2A (3 forms), tan2A"],
+          "skills": ["simplify/solve using double angle identities"],
+          "formulas_and_methods": ["cos2A=cos^2A-sin^2A=2cos^2A-1=1-2sin^2A"],
+          "common_mistakes": ["choosing wrong version of cos2A"],
+          "difficulty": "advanced"
+        }
+      ]
+    }
+  ]
+}

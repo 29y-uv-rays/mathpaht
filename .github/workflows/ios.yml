@@ -1,0 +1,133 @@
+name: iOS Build and Test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    name: Build and Test on iOS Simulator
+    runs-on: macos-latest
+
+    env:
+      PROJECT: MathPath.xcodeproj
+      SCHEME: MathPath
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode 15
+        run: |
+          # Try common Xcode 15 locations; fall back to whichever Xcode is newest.
+          for xcode in /Applications/Xcode_15.4.app /Applications/Xcode_15.3.app /Applications/Xcode_15.2.app /Applications/Xcode_15.1.app /Applications/Xcode_15.0.1.app /Applications/Xcode_15.0.app; do
+            if [ -d "$xcode" ]; then
+              sudo xcode-select --switch "$xcode/Contents/Developer"
+              break
+            fi
+          done
+          echo "Selected Xcode:"
+          xcode-select -p
+          xcodebuild -version
+
+      - name: Validate Xcode project metadata
+        run: |
+          echo "Schemes:"
+          xcodebuild -project "${{ env.PROJECT }}" -list
+
+      - name: Determine iOS Simulator destination
+        id: destination
+        run: |
+          DEST=$(python3 - <<'PY'
+          import json, subprocess, re, sys
+          try:
+              out = subprocess.check_output(['xcrun', 'simctl', 'list', 'devices', 'available', '-j'], text=True)
+              data = json.loads(out)
+              candidates = []
+              os_version_re = re.compile(r'iOS[-\s]([\d\.]+)')
+              for runtime, devices in data.get('devices', {}).items():
+                  if 'iOS' not in runtime:
+                      continue
+                  m = os_version_re.search(runtime)
+                  if not m:
+                      continue
+                  os_version = m.group(1)
+                  for d in devices:
+                      if d.get('availability') == '(available)' and d.get('isAvailable'):
+                          candidates.append((os_version, d.get('name', ''), runtime))
+              # Prefer iPhone 15 on iOS 17.x
+              for os_version, name, _ in candidates:
+                  if 'iPhone 15' in name and os_version.startswith('17.'):
+                      print(f"platform=iOS Simulator,name={name},OS={os_version}")
+                      sys.exit(0)
+              for os_version, name, _ in candidates:
+                  if 'iPhone' in name and os_version.startswith('17.'):
+                      print(f"platform=iOS Simulator,name={name},OS={os_version}")
+                      sys.exit(0)
+              # Fall back to any iPhone on any iOS
+              for os_version, name, _ in candidates:
+                  if 'iPhone' in name:
+                      print(f"platform=iOS Simulator,name={name},OS={os_version}")
+                      sys.exit(0)
+          except Exception as e:
+              print(f"Could not determine simulator: {e}", file=sys.stderr)
+          PY')
+          if [ -z "$DEST" ]; then
+            echo "Could not determine iOS Simulator destination" >&2
+            exit 1
+          fi
+          echo "DESTINATION=$DEST" >> "$GITHUB_ENV"
+          echo "Using destination: $DEST"
+
+      - name: Build app for iOS Simulator
+        run: |
+          set -o pipefail
+          xcodebuild clean build \
+            -project "${{ env.PROJECT }}" \
+            -scheme "${{ env.SCHEME }}" \
+            -destination "${{ env.DESTINATION }}" \
+            -configuration Debug \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            ONLY_ACTIVE_ARCH=NO \
+            | tee build.log
+
+      - name: Run unit tests
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project "${{ env.PROJECT }}" \
+            -scheme "${{ env.SCHEME }}" \
+            -destination "${{ env.DESTINATION }}" \
+            -configuration Debug \
+            -only-testing:MathPathTests \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            ONLY_ACTIVE_ARCH=NO \
+            | tee unit-tests.log
+
+      - name: Run UI tests
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project "${{ env.PROJECT }}" \
+            -scheme "${{ env.SCHEME }}" \
+            -destination "${{ env.DESTINATION }}" \
+            -configuration Debug \
+            -only-testing:MathPathUITests \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            ONLY_ACTIVE_ARCH=NO \
+            | tee ui-tests.log
+
+      - name: Upload build and test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcode-logs
+          path: |
+            build.log
+            unit-tests.log
+            ui-tests.log
+          if-no-files-found: ignore

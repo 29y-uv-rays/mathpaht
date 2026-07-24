@@ -1,0 +1,523 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		CCF708893E22E09D8BC755A2 /* CurriculumLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 471B24A71C5A06390C974979; };
+		EB6434FC3296BBDE6039CE70 /* KeychainManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48FC4279BF64BBA646FA6794; };
+		1F638D8B2849E5C6E50C40BB /* MathPathApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D2CF01631668058A02CE5D5; };
+		F1AF1B947024A713D82E2389 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 196CB6D4B8D4944B2B177B4D; };
+		C30BF5E974251C1A4CF3914C /* NIMClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1E22BA963583585B003B493; };
+		26422EA09DF00D04E9015D5F /* NotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B1524558E0BD7D7B714F73E; };
+		E514A3CA47DCDA129FCE7D33 /* ProgressionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D6960B822A8F13C1DC7B727; };
+		29A59B1386EA9CA99B3120DC /* QuestionEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 867AE791F690DD4B0333A535; };
+		A2D65797FB1A0ACE0C3EB5F0 /* Color+MathPath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 816F12CC52FD8228F0606BBB; };
+		189AD4338F6A22A840EAE27D /* Mastery+Decay.swift in Sources */ = {isa = PBXBuildFile; fileRef = D83D0CB817A5FC460EA9B7E4; };
+		084C8E2E343C479BF74AD877 /* LessonViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C33139ABC0E7974D6092BA37; };
+		5743F437B6C43937C7FF4328 /* PathViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 321A26CBD16B1461BD50F663; };
+		938571F60C7C37DA25931511 /* TutorViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9E93EB1BB0E77F957CE5AB1; };
+		61E443B73CE78FD89EAD526A /* LessonSummaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E48AA071C5E2C0D4EE1F2100; };
+		60216C31BD0ABE7CE1AF0049 /* LessonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33CD87EF1E5699372FCD1E00; };
+		AA621B226FE4C75EDA584313 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E43EC1FA1C4D846947EAEDB; };
+		29538B69E3F1E312D10C8DEF /* PathView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42CCFB9F12B18157DD6CE6E0; };
+		4032EDA54FF69E2E25784D5F /* ProfileStatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3BBD9B7B8BD0447BE1B5CF9; };
+		AFF0AE514385859D541F2ABD /* QuestionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4DE303636B81DC6A32605EE; };
+		E9256A19248C8CE3360AEBE8 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F46C137C6AB68BB96B7BA9B0; };
+		8D926D37CD9EF7F916AA093B /* TutorChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2953D8788C13F6759045D9A; };
+		455C86D4AC571C222E1115EC /* MathPathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A367FD5C15B3698776D6B45; };
+		43A7EC8CCB95C117651244DD /* MathPathUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 440C21F1E2AF087D71481559; };
+		0549215F752CB2A44DECC0C1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C049C4BD5CCFA7B5321C6DF7; };
+		6754FD5945A84B7249186344 /* curriculum.json in Resources */ = {isa = PBXBuildFile; fileRef = 156D9922E93FB146CB94C041; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		471B24A71C5A06390C974979 /* CurriculumLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CurriculumLoader.swift"; sourceTree = "<group>"; };
+		48FC4279BF64BBA646FA6794 /* KeychainManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "KeychainManager.swift"; sourceTree = "<group>"; };
+		2D2CF01631668058A02CE5D5 /* MathPathApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MathPathApp.swift"; sourceTree = "<group>"; };
+		196CB6D4B8D4944B2B177B4D /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models.swift"; sourceTree = "<group>"; };
+		C1E22BA963583585B003B493 /* NIMClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NIMClient.swift"; sourceTree = "<group>"; };
+		9B1524558E0BD7D7B714F73E /* NotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NotificationManager.swift"; sourceTree = "<group>"; };
+		7D6960B822A8F13C1DC7B727 /* ProgressionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ProgressionManager.swift"; sourceTree = "<group>"; };
+		867AE791F690DD4B0333A535 /* QuestionEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "QuestionEngine.swift"; sourceTree = "<group>"; };
+		816F12CC52FD8228F0606BBB /* Color+MathPath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color+MathPath.swift"; sourceTree = "<group>"; };
+		D83D0CB817A5FC460EA9B7E4 /* Mastery+Decay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Mastery+Decay.swift"; sourceTree = "<group>"; };
+		C33139ABC0E7974D6092BA37 /* LessonViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LessonViewModel.swift"; sourceTree = "<group>"; };
+		321A26CBD16B1461BD50F663 /* PathViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PathViewModel.swift"; sourceTree = "<group>"; };
+		E9E93EB1BB0E77F957CE5AB1 /* TutorViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TutorViewModel.swift"; sourceTree = "<group>"; };
+		E48AA071C5E2C0D4EE1F2100 /* LessonSummaryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LessonSummaryView.swift"; sourceTree = "<group>"; };
+		33CD87EF1E5699372FCD1E00 /* LessonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LessonView.swift"; sourceTree = "<group>"; };
+		2E43EC1FA1C4D846947EAEDB /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MainTabView.swift"; sourceTree = "<group>"; };
+		42CCFB9F12B18157DD6CE6E0 /* PathView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PathView.swift"; sourceTree = "<group>"; };
+		F3BBD9B7B8BD0447BE1B5CF9 /* ProfileStatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ProfileStatsView.swift"; sourceTree = "<group>"; };
+		B4DE303636B81DC6A32605EE /* QuestionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "QuestionView.swift"; sourceTree = "<group>"; };
+		F46C137C6AB68BB96B7BA9B0 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsView.swift"; sourceTree = "<group>"; };
+		A2953D8788C13F6759045D9A /* TutorChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TutorChatView.swift"; sourceTree = "<group>"; };
+		5A367FD5C15B3698776D6B45 /* MathPathTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MathPathTests.swift"; sourceTree = "<group>"; };
+		440C21F1E2AF087D71481559 /* MathPathUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MathPathUITests.swift"; sourceTree = "<group>"; };
+		C049C4BD5CCFA7B5321C6DF7 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets.xcassets"; sourceTree = "<group>"; };
+		156D9922E93FB146CB94C041 /* curriculum.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "curriculum.json"; sourceTree = "<group>"; };
+		5ABCA7314E86529695332831 /* MathPath.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MathPath.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B6293130920336AF3718557E /* MathPathTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.bundle; includeInIndex = 0; path = MathPathTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		300FD34E19831F228E67BFE1 /* MathPathUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.bundle; includeInIndex = 0; path = MathPathUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		BBD9F18747505648C2A12F77 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2BE329AFADBFD5E3E16F0F69 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D965D8CE77D49E50D7EF7AB4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		805058DA6FAA8434541E73D6 = {
+			isa = PBXGroup;
+			children = (
+				E6A51854C520C867DA59B4B4 /* MathPath */,
+				880304A6114A89B45D577F53 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		E6A51854C520C867DA59B4B4 /* MathPath */ = {
+			isa = PBXGroup;
+			children = (
+				471B24A71C5A06390C974979 /* CurriculumLoader.swift */,
+				48FC4279BF64BBA646FA6794 /* KeychainManager.swift */,
+				2D2CF01631668058A02CE5D5 /* MathPathApp.swift */,
+				196CB6D4B8D4944B2B177B4D /* Models.swift */,
+				C1E22BA963583585B003B493 /* NIMClient.swift */,
+				9B1524558E0BD7D7B714F73E /* NotificationManager.swift */,
+				7D6960B822A8F13C1DC7B727 /* ProgressionManager.swift */,
+				867AE791F690DD4B0333A535 /* QuestionEngine.swift */,
+				C049C4BD5CCFA7B5321C6DF7 /* Assets.xcassets */,
+				4B00858D2D89B66575FBDA10 /* Resources *,
+				0703F949905EC19D95942A29 /* Utilities *,
+				B26F50A98A4F73093D1D65D2 /* ViewModels *,
+				791DE3035BA7E352262856F6 /* Views *,
+			);
+			name = MathPath;
+			path = MathPath;
+			sourceTree = "<group>";
+		};
+		4B00858D2D89B66575FBDA10 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				156D9922E93FB146CB94C041 /* curriculum.json */,
+			);
+			name = Resources;
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		0703F949905EC19D95942A29 /* Utilities */ = {
+			isa = PBXGroup;
+			children = (
+				816F12CC52FD8228F0606BBB /* Color+MathPath.swift */,
+				D83D0CB817A5FC460EA9B7E4 /* Mastery+Decay.swift */,
+			);
+			name = Utilities;
+			path = Utilities;
+			sourceTree = "<group>";
+		};
+		B26F50A98A4F73093D1D65D2 /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				C33139ABC0E7974D6092BA37 /* LessonViewModel.swift */,
+				321A26CBD16B1461BD50F663 /* PathViewModel.swift */,
+				E9E93EB1BB0E77F957CE5AB1 /* TutorViewModel.swift */,
+			);
+			name = ViewModels;
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		791DE3035BA7E352262856F6 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				E48AA071C5E2C0D4EE1F2100 /* LessonSummaryView.swift */,
+				33CD87EF1E5699372FCD1E00 /* LessonView.swift */,
+				2E43EC1FA1C4D846947EAEDB /* MainTabView.swift */,
+				42CCFB9F12B18157DD6CE6E0 /* PathView.swift */,
+				F3BBD9B7B8BD0447BE1B5CF9 /* ProfileStatsView.swift */,
+				B4DE303636B81DC6A32605EE /* QuestionView.swift */,
+				F46C137C6AB68BB96B7BA9B0 /* SettingsView.swift */,
+				A2953D8788C13F6759045D9A /* TutorChatView.swift */,
+			);
+			name = Views;
+			path = Views;
+			sourceTree = "<group>";
+		};
+		385581ED7A54C9899324C87E /* MathPathTests */ = {
+			isa = PBXGroup;
+			children = (
+				5A367FD5C15B3698776D6B45 /* MathPathTests.swift */,
+			);
+			name = MathPathTests;
+			path = MathPathTests;
+			sourceTree = "<group>";
+		};
+		9C00CF13634370EC2899D404 /* MathPathUITests */ = {
+			isa = PBXGroup;
+			children = (
+				440C21F1E2AF087D71481559 /* MathPathUITests.swift */,
+			);
+			name = MathPathUITests;
+			path = MathPathUITests;
+			sourceTree = "<group>";
+		};
+		880304A6114A89B45D577F53 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				5ABCA7314E86529695332831 /* MathPath.app */,
+				B6293130920336AF3718557E /* MathPathTests.xctest */,
+				300FD34E19831F228E67BFE1 /* MathPathUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		383505B5284DF2F92B871687 /* MathPath */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D2404CB23DF0D607732C6BB6 /* Build configuration list for PBXNativeTarget "MathPath" */;
+			buildPhases = (
+				E7588155630F6C715C6673EA /* Sources */,
+				BBD9F18747505648C2A12F77 /* Frameworks */,
+				33F784BA775FB9279CDA9931 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MathPath;
+			productName = MathPath;
+			productReference = 5ABCA7314E86529695332831 /* MathPath.app */;
+			productType = "com.apple.product-type.application";
+		};
+		62818D690F94692836D27664 /* MathPathTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 296DDD6BED1F618F99667C3E /* Build configuration list for PBXNativeTarget "MathPathTests" */;
+			buildPhases = (
+				249D4443E6BE85EAEFE3360C /* Sources */,
+				2BE329AFADBFD5E3E16F0F69 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				EC0168CA0EE5E7FAE9F1B918 /* MathPathTests -> MathPath */,
+			);
+			name = MathPathTests;
+			productName = MathPathTests;
+			productReference = B6293130920336AF3718557E /* MathPathTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		FB0DF186A8DBBB0D7F3CD41B /* MathPathUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DE61A4D64517A73F1BC03A3B /* Build configuration list for PBXNativeTarget "MathPathUITests" */;
+			buildPhases = (
+				32E5F7DDC507834F2388304C /* Sources */,
+				D965D8CE77D49E50D7EF7AB4 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				CD62DE5BCEF50FCC1C2BCB0E /* MathPathUITests -> MathPath */,
+			);
+			name = MathPathUITests;
+			productName = MathPathUITests;
+			productReference = 300FD34E19831F228E67BFE1 /* MathPathUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A1DA9114DEAD7E0877690A4D /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					383505B5284DF2F92B871687 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = 4568137E38831716D1202463 /* Build configuration list for PBXProject "MathPath" */;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 805058DA6FAA8434541E73D6;
+			productRefGroup = 880304A6114A89B45D577F53 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				383505B5284DF2F92B871687 /* MathPath */,
+				62818D690F94692836D27664 /* MathPathTests */,
+				FB0DF186A8DBBB0D7F3CD41B /* MathPathUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		33F784BA775FB9279CDA9931 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0549215F752CB2A44DECC0C1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C049C4BD5CCFA7B5321C6DF7; };
+				6754FD5945A84B7249186344 /* curriculum.json in Resources */ = {isa = PBXBuildFile; fileRef = 156D9922E93FB146CB94C041; };
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		E7588155630F6C715C6673EA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CCF708893E22E09D8BC755A2 /* CurriculumLoader.swift in Sources */,
+				EB6434FC3296BBDE6039CE70 /* KeychainManager.swift in Sources */,
+				1F638D8B2849E5C6E50C40BB /* MathPathApp.swift in Sources */,
+				F1AF1B947024A713D82E2389 /* Models.swift in Sources */,
+				C30BF5E974251C1A4CF3914C /* NIMClient.swift in Sources */,
+				26422EA09DF00D04E9015D5F /* NotificationManager.swift in Sources */,
+				E514A3CA47DCDA129FCE7D33 /* ProgressionManager.swift in Sources */,
+				29A59B1386EA9CA99B3120DC /* QuestionEngine.swift in Sources */,
+				A2D65797FB1A0ACE0C3EB5F0 /* Color+MathPath.swift in Sources */,
+				189AD4338F6A22A840EAE27D /* Mastery+Decay.swift in Sources */,
+				084C8E2E343C479BF74AD877 /* LessonViewModel.swift in Sources */,
+				5743F437B6C43937C7FF4328 /* PathViewModel.swift in Sources */,
+				938571F60C7C37DA25931511 /* TutorViewModel.swift in Sources */,
+				61E443B73CE78FD89EAD526A /* LessonSummaryView.swift in Sources */,
+				60216C31BD0ABE7CE1AF0049 /* LessonView.swift in Sources */,
+				AA621B226FE4C75EDA584313 /* MainTabView.swift in Sources */,
+				29538B69E3F1E312D10C8DEF /* PathView.swift in Sources */,
+				4032EDA54FF69E2E25784D5F /* ProfileStatsView.swift in Sources */,
+				AFF0AE514385859D541F2ABD /* QuestionView.swift in Sources */,
+				E9256A19248C8CE3360AEBE8 /* SettingsView.swift in Sources */,
+				8D926D37CD9EF7F916AA093B /* TutorChatView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		249D4443E6BE85EAEFE3360C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				455C86D4AC571C222E1115EC /* MathPathTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		32E5F7DDC507834F2388304C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				43A7EC8CCB95C117651244DD /* MathPathUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		EC0168CA0EE5E7FAE9F1B918 /* MathPathTests -> MathPath */ = {
+			isa = PBXTargetDependency;
+			target = 383505B5284DF2F92B871687 /* MathPath */;
+		};
+		CD62DE5BCEF50FCC1C2BCB0E /* MathPathUITests -> MathPath */ = {
+			isa = PBXTargetDependency;
+			target = 383505B5284DF2F92B871687 /* MathPath */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		28253EE1A07FE3C8DE852DAB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+			ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+			ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+			CODE_SIGN_STYLE = Automatic;
+			CURRENT_PROJECT_VERSION = 1;
+			DEVELOPMENT_TEAM = "";
+			ENABLE_TESTABILITY = YES;
+			INFOPLIST_FILE = MathPath/Info.plist;
+			IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+			MARKETING_VERSION = 1.0;
+			PRODUCT_BUNDLE_IDENTIFIER = com.mathpath.MathPath;
+			PRODUCT_NAME = "$(TARGET_NAME)";
+			SDKROOT = iphoneos;
+			SWIFT_VERSION = 5.0;
+			TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		15902C2976B2D7CD80F851F1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+			ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+			ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+			CODE_SIGN_STYLE = Automatic;
+			CURRENT_PROJECT_VERSION = 1;
+			DEVELOPMENT_TEAM = "";
+			ENABLE_TESTABILITY = YES;
+			INFOPLIST_FILE = MathPath/Info.plist;
+			IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+			MARKETING_VERSION = 1.0;
+			PRODUCT_BUNDLE_IDENTIFIER = com.mathpath.MathPath;
+			PRODUCT_NAME = "$(TARGET_NAME)";
+			SDKROOT = iphoneos;
+			SWIFT_VERSION = 5.0;
+			TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		F771B5BD09E11685FB561547 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+			CODE_SIGN_STYLE = Automatic;
+			CURRENT_PROJECT_VERSION = 1;
+			DEVELOPMENT_TEAM = "";
+			IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+			MARKETING_VERSION = 1.0;
+			PRODUCT_BUNDLE_IDENTIFIER = com.mathpath.MathPathTests;
+			PRODUCT_NAME = "$(TARGET_NAME)";
+			SDKROOT = iphoneos;
+			SWIFT_VERSION = 5.0;
+			TARGETED_DEVICE_FAMILY = "1,2";
+			TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MathPath.app/MathPath";
+			BUNDLE_LOADER = "$(TEST_HOST)";
+			};
+			name = Debug;
+		};
+		ABEFC7346E6737BEBDF1A6FE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+			CODE_SIGN_STYLE = Automatic;
+			CURRENT_PROJECT_VERSION = 1;
+			DEVELOPMENT_TEAM = "";
+			IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+			MARKETING_VERSION = 1.0;
+			PRODUCT_BUNDLE_IDENTIFIER = com.mathpath.MathPathTests;
+			PRODUCT_NAME = "$(TARGET_NAME)";
+			SDKROOT = iphoneos;
+			SWIFT_VERSION = 5.0;
+			TARGETED_DEVICE_FAMILY = "1,2";
+			TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MathPath.app/MathPath";
+			BUNDLE_LOADER = "$(TEST_HOST)";
+			};
+			name = Release;
+		};
+		FA2F557DDF21DB92F890FCC4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+			CODE_SIGN_STYLE = Automatic;
+			CURRENT_PROJECT_VERSION = 1;
+			DEVELOPMENT_TEAM = "";
+			IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+			MARKETING_VERSION = 1.0;
+			PRODUCT_BUNDLE_IDENTIFIER = com.mathpath.MathPathUITests;
+			PRODUCT_NAME = "$(TARGET_NAME)";
+			SDKROOT = iphoneos;
+			SWIFT_VERSION = 5.0;
+			TARGETED_DEVICE_FAMILY = "1,2";
+			TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MathPath.app/MathPath";
+			BUNDLE_LOADER = "$(TEST_HOST)";
+			};
+			name = Debug;
+		};
+		BC9CC170834A4F786FE2B837 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+			CODE_SIGN_STYLE = Automatic;
+			CURRENT_PROJECT_VERSION = 1;
+			DEVELOPMENT_TEAM = "";
+			IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+			MARKETING_VERSION = 1.0;
+			PRODUCT_BUNDLE_IDENTIFIER = com.mathpath.MathPathUITests;
+			PRODUCT_NAME = "$(TARGET_NAME)";
+			SDKROOT = iphoneos;
+			SWIFT_VERSION = 5.0;
+			TARGETED_DEVICE_FAMILY = "1,2";
+			TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MathPath.app/MathPath";
+			BUNDLE_LOADER = "$(TEST_HOST)";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		D2404CB23DF0D607732C6BB6 /* Build configuration list for PBXNativeTarget "MathPath" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FA5DFAB14DF2083EDD571373 /* Debug */,
+				BEC32DBF7501DC4D59A0ED0A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		296DDD6BED1F618F99667C3E /* Build configuration list for PBXNativeTarget "MathPathTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F771B5BD09E11685FB561547 /* Debug */,
+				ABEFC7346E6737BEBDF1A6FE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		DE61A4D64517A73F1BC03A3B /* Build configuration list for PBXNativeTarget "MathPathUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FA2F557DDF21DB92F890FCC4 /* Debug */,
+				BC9CC170834A4F786FE2B837 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4568137E38831716D1202463 /* Build configuration list for PBXProject "MathPath" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FA5DFAB14DF2083EDD571373 /* Debug */,
+				BEC32DBF7501DC4D59A0ED0A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+	};
+	rootObject = A1DA9114DEAD7E0877690A4D /* Project object */;
+}

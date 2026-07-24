@@ -1,0 +1,815 @@
+MathPath
+Product Requirements Document — Duolingo-style Math Practice App (iOS)
+Version 1.0 · July 24, 2026 · Personal project (Uvrays + friends)
+1. Overview
+MathPath is a personal-use iOS app that applies Duolingo's bite-sized, streak-driven, gamified learning loop to high-school-level Additional Mathematics. It targets a small, known group of teen users (the builder and a few friends), so it deliberately skips accounts-at-scale, social/competitive features, and monetization. The two things it must get right are: (1) a well-structured, dependency-ordered curriculum that mirrors real coursework, and (2) an AI layer (via NVIDIA NIM) that generates fresh practice questions, marks free-response answers, explains mistakes, and acts as an on-demand chat tutor.
+2. Goals & Non-Goals
+2.1 Goals
+Make daily math practice feel like a game: short lessons, streaks, XP, levels — not a worksheet.
+Cover the Additional-Math topic set end-to-end (Surds through Trig Identities), in correct prerequisite order.
+Use AI to keep content fresh: infinite, non-repeating question variants per subtopic.
+Use AI to mark anything that isn't multiple-choice (working-out, short answers) and explain *why* an answer is wrong.
+Provide a chat-based tutor the user can ask 'why' or 'explain this again' at any point.
+Work entirely offline for review of past material; require network only for AI-generated content.
+Ship fast as a single-developer SwiftUI app — no backend team, no ops overhead.
+2.2 Non-Goals (explicitly out of scope for v1)
+No social features: no friend leaderboards, no PvP, no sharing.
+No multi-device sync or accounts — each install is self-contained, local-only.
+No App Store distribution/monetization — sideloaded or TestFlight-only for the friend group.
+No Android version.
+No parent/teacher dashboards.
+3. Target Users
+Small, closed group of high-school teens (the builder + a few friends) already familiar with, or currently studying, O-Level-style Additional Mathematics. Users are self-motivated enough to practice voluntarily but benefit from gamified nudges (streaks, XP) to stay consistent. Skill level varies per person and per topic, so the app must let each user place into the curriculum at their own point rather than assuming a shared starting line.
+4. Core User Experience
+4.1 The Daily Loop (Duolingo parallel)
+Open app → home 'path' screen shows the topic tree as a node map, current position highlighted, streak counter and XP total at the top.
+Tap the next unlocked node → short lesson (5–10 questions) generated/pulled for that subtopic.
+Each question: instant feedback. Multiple-choice/numeric-entry marked locally; free-response/working-out sent to the AI marker.
+Wrong answer → inline AI explanation of the mistake, option to 'ask tutor' for a deeper explanation.
+End of lesson → summary (accuracy, XP earned, mistakes to revisit), streak updates.
+Spaced-repetition nudge: subtopics with old or weak mastery resurface as 'review' nodes automatically.
+4.2 Gamification Elements
+Mechanic
+Behavior
+Streak
+Increments once per calendar day with ≥1 completed lesson; local notification reminder before it breaks; streak freeze token earned every 7-day streak.
+XP & Levels
+XP per question (weighted by difficulty), cumulative level per topic and overall; no leaderboard, purely personal progress.
+Hearts / Lives
+Optional soft-fail mechanic: lose a heart per wrong answer in a lesson, regenerate over time — toggleable per user in settings since this is single-player and shouldn't feel punitive.
+Mastery bar
+Per-subtopic 0–100% mastery score, decays slowly over time to trigger spaced review.
+Badges
+Milestone badges (e.g., 'Surds Mastered', '30-day streak') — cosmetic only, stored locally.
+4.3 Screens (v1 IA)
+Path / Home — node-map of the curriculum, progress overlay
+Lesson — question flow, progress bar, hearts/streak HUD
+Lesson Summary — results, XP, mistakes review
+Tutor Chat — free-form Q&A, can be opened from any lesson or standalone
+Profile / Stats — streak history, XP by topic, mastery heatmap
+Settings — hearts toggle, difficulty, notification times, NIM API key entry, data reset
+5. Curriculum Content Model
+The curriculum is derived from the provided Additional Mathematics syllabus (Y3RP 2026), reordered by prerequisite dependency rather than the notebook's original sequence. This becomes the seed data for the app's topic tree; each subtopic is a graph node with explicit prerequisite edges, gating unlock order on the Path screen.
+5.1 Topic Sequence (prerequisite-ordered)
+1. Surds — definitions/operations, then rationalisation & surd equations
+2. Indices, Logarithms, Exponential & Log Functions
+3. Quadratic Functions — max/min, graphs, inequalities, nature of roots
+4. Graphical Solutions — basic function graphs, graphical solving, real-world applications
+5. Coordinate Geometry — line basics, area/ratio theorem, equation of a circle
+6. Circle Geometry — symmetric properties, angle properties, cyclic quadrilaterals, tangents
+7. Binomial Theorem — expansion, applications
+8. Trigonometry — ratios, sine/cosine rule, bearings & elevation/depression
+9. Circular Measure — radians, arc length, sector area
+10. Trigonometric Functions & Identities — graphs, equations, identities, addition formulae, double angle formulae
+5.2 Node Data Schema (per subtopic)
+Field
+Purpose
+id
+Stable identifier, e.g. surds_rationalisation_equations
+name / topic_id
+Display name and parent major topic
+prerequisites[]
+Subtopic ids that must reach mastery threshold to unlock this node
+concepts[]
+Core concepts covered, used to steer AI question generation
+formulas[]
+Canonical formulas/methods, injected into AI prompts so generated questions stay in-syllabus
+common_mistakes[]
+Known pitfalls, used both to generate distractors and to prime the AI marker's feedback
+difficulty
+foundation / basic / intermediate / advanced — controls default question difficulty curve
+mastery
+0–100 per-user score, computed locally from recent accuracy + recency decay
+This structure is populated from the topic map you provided (Sections 1–4, 9 of your curriculum analysis). It's stored as static seed JSON bundled with the app, editable later without an app update by loading it from a local file.
+6. AI Layer (NVIDIA NIM)
+The AI provider is NVIDIA NIM, accessed with a user-supplied API key entered in Settings and stored in the iOS Keychain (never hardcoded, never synced anywhere). Three distinct AI capabilities, all going through one thin client:
+6.1 Question Generation
+Given a subtopic node (concepts, formulas, difficulty, common mistakes) + the user's recent mastery, generate N new questions (MCQ, numeric-entry, or short free-response) that stay strictly within that subtopic's syllabus scope.
+Prompt includes explicit constraints: question type distribution, difficulty level, and 'do not introduce concepts outside this subtopic's prerequisite chain.'
+Response requested as strict JSON (question text, type, options if MCQ, correct answer, solution steps) — parsed and validated before being shown; malformed responses trigger a silent regeneration retry, not a crash.
+Generated questions are cached locally per subtopic to avoid re-hitting the API for identical practice sessions and to allow offline replay of a previously-generated set.
+6.2 Marking & Explanation
+MCQ/numeric-entry: marked locally, instantly, no AI call needed.
+Free-response/working-out: user's typed (or eventually photographed/OCR'd) working is sent to NIM along with the question and canonical solution steps; it returns correct/incorrect, a short explanation, and — on incorrect — which specific step diverged and why (mapped to the subtopic's common_mistakes list where possible).
+Explanations are written at a fixed 'study buddy' tone: short, plain language, no unnecessary jargon.
+6.3 Chat Tutor
+A persistent chat surface, reachable from any lesson ('ask tutor') or standalone from the tab bar.
+Context passed to NIM includes: the current/last question, the subtopic's concepts and formulas, and recent chat turns — kept short to control token usage and cost.
+Tutor is scoped to the syllabus: system prompt instructs it to stay within Additional-Math topics and to explain rather than just give away answers when the user is mid-lesson (Socratic nudges) vs. give direct answers when in standalone chat.
+6.4 API Key & Cost Handling
+Single NIM API key per install, entered once in Settings, stored in Keychain.
+No proxy/backend — the app calls NIM directly from the client, acceptable given this is a personal/trusted-friend-group app, not a public release.
+Basic client-side rate limiting/backoff and a visible 'AI unavailable, showing cached questions' fallback state so a bad network or exhausted quota never blocks the whole app.
+7. Technical Architecture
+7.1 Recommended Stack
+SwiftUI, native — recommended over React Native/Flutter for this project. Reasoning: it's iOS-only with no cross-platform requirement, a single developer, and native SwiftUI gives the smoothest path to the kind of springy, game-like animations Duolingo-style apps rely on (path progress, streak flames, XP pop-ups) without fighting a cross-platform bridge. It also pairs cleanly with SwiftData for local persistence and Keychain for the API key, with zero extra native-module glue.
+Layer
+Choice
+UI
+SwiftUI (iOS 17+)
+Local persistence
+SwiftData (progress, mastery, XP, streaks, cached AI questions)
+Secrets
+Keychain (NIM API key)
+Networking
+URLSession + async/await, thin NIMClient wrapper
+Curriculum seed data
+Bundled JSON (from Section 5.2 schema), loaded into SwiftData on first launch
+Notifications
+UserNotifications framework — streak reminders
+Distribution
+TestFlight (internal group) — no App Store submission needed for v1
+7.2 Data Flow
+On lesson start: app checks local cache for unused generated questions for that subtopic; if insufficient, calls NIM to top up, then serves the lesson from SwiftData.
+On answer submit: MCQ/numeric marked instantly client-side; free-response queued to NIM marker, UI shows a lightweight 'checking...' state (never a hard blocking spinner over the whole screen).
+On lesson end: mastery scores recomputed locally from the session's results + decay function, streak/XP updated, all written to SwiftData — no server round-trip needed for progress itself.
+7.3 Offline Behavior
+Reviewing past lessons, stats, and previously-generated (cached) questions works fully offline.
+Starting a brand-new lesson for a subtopic with no cached questions requires connectivity; app clearly messages this rather than failing silently.
+8. Data Model (local, per user/device)
+Entity
+Key Fields
+User (local profile)
+name, created_at, settings (hearts on/off, difficulty, notification time)
+Topic
+id, name, order, prerequisites[]
+Subtopic
+id, topic_id, name, concepts[], formulas[], common_mistakes[], difficulty, prerequisites[]
+Mastery
+subtopic_id, score(0-100), last_practiced_at, decay_rate
+Question (cached)
+id, subtopic_id, type, prompt, options[], correct_answer, solution_steps, used(bool)
+LessonAttempt
+id, subtopic_id, started_at, ended_at, accuracy, xp_earned
+AnswerLog
+attempt_id, question_id, user_answer, correct(bool), ai_feedback
+StreakState
+current_streak, longest_streak, freeze_tokens, last_active_date
+ChatMessage
+id, role, content, timestamp, related_subtopic_id (optional)
+9. Non-Functional Requirements
+Privacy: no analytics, no third-party tracking SDKs; the only outbound network calls are to NVIDIA NIM.
+Performance: lesson screens must feel instant — cached questions render with zero network wait; AI marking should show a result within ~2–3s or fall back gracefully.
+Resilience: any AI call failure degrades to 'try again' or cached content, never a crash or dead-end screen.
+Simplicity: no backend to maintain; the entire system is client + third-party AI API.
+10. Phased Roadmap
+Phase
+Scope
+Phase 1 — Skeleton
+SwiftUI shell, SwiftData models, bundled curriculum JSON loaded, static path screen with locked/unlocked nodes (no AI yet, hand-written sample questions).
+Phase 2 — Core Loop
+Lesson flow end-to-end with local marking (MCQ/numeric), XP, streaks, hearts, mastery calculation.
+Phase 3 — AI Question Gen
+NIM integration for question generation, JSON-schema-constrained prompts, local caching layer, offline fallback.
+Phase 4 — AI Marking
+Free-response submission → NIM marking + explanation, mistake-mapped feedback.
+Phase 5 — Chat Tutor
+Standalone + in-lesson tutor chat, context passing, Socratic vs. direct-answer modes.
+Phase 6 — Polish
+Animations/haptics for streak & XP moments, notification reminders, settings screen, badges, TestFlight distribution to the friend group.
+11. Open Questions / Risks
+NIM model choice & cost per call — needs a concrete model pick and a rough token-budget estimate once you have a key.
+Free-response input method for v1 — typed math (needs a decent equation/fraction input widget) vs. plain text vs. later photo+OCR of handwritten working.
+Curriculum content in this PRD's tables was reconstructed from your notebook's worksheet titles against the standard syllabus, not read pixel-by-pixel from your teacher's actual notes — worth spot-checking a few subtopics' formulas against the real pages before they're used verbatim in AI prompts.
+Since there's no backend, losing/reinstalling the app loses all progress — acceptable for a personal project, but worth an explicit 'export/import progress as a file' escape hatch if that risk matters to you.
+12. Comprehensive Math Syllabus MD
+Y3RP Mathematics 2026 — Consolidated Curriculum Analysis
+Source: Mathematics_3D_2026_Notebook.pdf (1,024-page OneNote export, Y3RP class) Note on method: This notebook is a scanned/handwritten OneNote export — almost all page content is image-based rather than machine-readable text. The section titles, worksheet numbers, dates, and file structure extracted below are accurate and complete (77 titled sections found across the whole file). The specific formulas/rules inside each worksheet are drawn from the standard Singapore O-Level Additional Mathematics syllabus that these worksheet titles correspond to — flagged below as [inferred from standard syllabus] wherever I could not read the handwritten page content directly. If you want exact formulas as your teacher wrote them, I'd need to rasterize and visually read specific pages — happy to do that for any topic.
+1. Complete Topic Map
+Y3RP Additional Mathematics
+├── 00 Admin
+│   ├── Course Outline
+│   ├── Assessment Plan
+│   └── SEAB-Approved Calculators list
+│
+├── Topic 1 — Surds
+│   ├── WS1 Definition and Operation of Surds
+│   │   ├── Definition of a surd (irrational root)
+│   │   ├── Simplifying surds
+│   │   └── Addition/subtraction/multiplication of surds
+│   ├── WS2 Rationalisation and Surd Equations
+│   │   ├── Rationalising denominators (single & conjugate binomial)
+│   │   └── Solving equations involving surds
+│   └── Assignment 1
+│
+├── Topic 2 — Graphical Solutions
+│   ├── WS1 Graphs of Basic Functions
+│   ├── WS2 Graphical Solutions of Equations
+│   ├── WS3 Applications of Graphs in Real-World Contexts
+│   ├── Graphs Quiz
+│   └── Assignment 2
+│
+├── Topic 3 — Circle Geometry
+│   ├── WS1 Symmetric Properties of Circles
+│   ├── WS2 Angle Properties of Circles
+│   ├── WS3 Cyclic Quadrilaterals
+│   ├── WS4 Tangents [SLS]
+│   ├── Y3 Summary of Geometrical Properties of Circles
+│   ├── Y1 Summary of Angle Properties (recap/prerequisite)
+│   └── Assignment 3
+│
+├── Topic 4 — Quadratic Functions
+│   ├── WS1 Max and Min Values
+│   ├── WS2 Graphs of Quadratic Functions
+│   ├── WS3 Quadratic Inequalities
+│   ├── WS4 Nature of Roots (discriminant)
+│   └── (leads into Topic 5)
+│
+├── Topic 5 — Coordinate Geometry
+│   ├── Lesson Guide GD3
+│   ├── WS1 Gradient, Midpoint, Distance, Equation of Straight Line
+│   ├── WS2 Area of Plane Figures, Ratio Theorem, Quadrilaterals
+│   ├── WS3 Equation of a Circle
+│   └── Assignment 5
+│
+├── Topic 6 — Binomial Theorem
+│   ├── WS1 Binomial Theorem
+│   ├── WS2 Applications of Binomial Theorem
+│   ├── Assignment 6
+│   └── 3D/Digital versions (X01, X02) of WS1–WS2
+│
+├── Topic 7 — Trigonometry (Ratios, Rules, Bearings)
+│   ├── Lesson Guide GD5
+│   ├── WS1 Trigonometric Ratios
+│   ├── WS2 Sine Rule, Cosine Rule, Area of Triangle
+│   ├── WS3 Bearings, Angle of Elevation and Depression [SLS]
+│   ├── Assignment 7
+│   └── 3D/Digital versions of WS2–WS3
+│
+├── Topic 8 — Circular Measure
+│   ├── WS1 Circular Measure (radians, arc length, sector area)
+│   ├── 3D/Digital version of WS1
+│   └── Assignment 8
+│
+├── Topic 9 — Indices, Logarithms, Exponential & Log Functions
+│   ├── WS1 Laws of Indices
+│   ├── WS2 Logarithms
+│   ├── WS3 Exponential and Logarithmic Equations
+│   ├── Summary on Laws of Indices
+│   ├── WS on Exponential and Log Graphs
+│   └── Topic 9 Assignment
+│   (3D/Digital versions: X01 Logarithms, X02 Exp/Log Eqns, X03 Exp/Log Graphs)
+│
+├── Topic 10 — Trigonometric Functions, Identities & Equations
+│   ├── WS2 Graphs of Trigonometric Functions
+│   ├── WS3 Trigonometric Equations
+│   ├── WS4 Fundamental Trigonometric Identities
+│   ├── WS5 Addition Formulae
+│   ├── WS6 Double Angle Formulae
+│   └── 3D/Digital versions: Trig Ratios II, Graphs, Equations
+│
+└── Assessments & Revision
+├── Math Test 1 Practice Paper + solutions
+├── M1T1/M1T2 Practice Papers 1 & 2 + solutions
+├── Y3 M2T2 Common Test Practice Paper + solutions
+├── M2T2 Practice Papers 2A/2B + solutions
+├── Mid-Year Holiday Assignments 1 & 2
+└── Class Notebook / Collaboration Space admin pages
+2. Consolidated Syllabus (Logical Learning Order)
+Reordered by mathematical dependency rather than the order the notes appear in:
+Surds (Topic 1) — foundational number manipulation
+Indices & Logarithms (Topic 9) — extends algebraic manipulation, needed before exponential/log graph work
+Quadratic Functions (Topic 4) — needs algebraic manipulation from (1)–(2)
+Graphical Solutions (Topic 2) — needs functions/quadratics from (3)
+Coordinate Geometry (Topic 5) — needs straight lines + circle equation groundwork from (3)/(4)
+Circle Geometry (Topic 3) — largely independent geometric reasoning, but pairs naturally with (5) for circle equations
+Binomial Theorem (Topic 6) — independent algebraic technique, best placed after solid algebra foundation
+Trigonometry — Ratios, Rules, Bearings (Topic 7) — needs geometry basics
+Circular Measure (Topic 8) — needs trig ratios from (8)
+Trigonometric Functions, Identities, Equations (Topic 10) — needs (8) and (9); most advanced trig content, often taught last
+(Note: your actual notebook interleaves these — e.g., Circular Measure and Topic 9 indices/logs appear before some trig identity worksheets — which is a common pacing choice, but conceptually the above order removes forward-references.)
+3. Concept Dependency Graph
+Surds & Indices
+↓
+Logarithms & Exponentials
+↓
+Quadratic Functions (max/min, graphs, inequalities, nature of roots)
+↓
+Graphical Solutions of Equations
+↓                          ↘
+Coordinate Geometry          Circle Geometry (angle/tangent properties)
+(line, distance, circle eqn)        ↓
+↓                      Equation of a Circle (feeds back into Coord Geo)
+Binomial Theorem (parallel branch — algebraic technique)
+↓
+Trigonometric Ratios, Sine/Cosine Rule, Bearings
+↓
+Circular Measure (radians, arc length, sector area)
+↓
+Trig Graphs → Trig Equations → Trig Identities → Addition Formulae → Double Angle Formulae
+Gap flagged: the notebook doesn't show an explicit "basic algebra/factorisation" unit before Surds — this is assumed prior knowledge from an earlier year (likely Sec 1–2), not contained in this file.
+4. Knowledge Granularity (Teachable Units)
+Unit
+Concepts
+Prerequisites
+Core Knowledge
+Skills
+Common Question Types
+Common Mistakes
+Surds: Definition & Operations
+Irrational roots, simplification
+Basic algebra, factors
+√(ab)=√a√b; identifying perfect square factors
+Simplify, add/subtract like surds
+Simplify √50, evaluate expressions
+Treating √a+√b as √(a+b)
+Surds: Rationalisation & Equations
+Conjugates, surd equations
+Above unit
+Multiply by conjugate to remove surds from denominator
+Rationalise, solve for x with surds, check for extraneous roots
+Rationalise 1/(√a+√b); solve √(x+1)=x−1
+Forgetting to check extraneous solutions after squaring
+Graphs of Basic Functions
+Linear, quadratic, cubic, reciprocal shapes
+Coordinates
+Shape/behaviour of standard graph families
+Sketch, identify key features (intercepts, turning points, asymptotes)
+Sketch y=x², y=1/x
+Confusing effect of transformations
+Graphical Solutions of Equations
+Intersection = solution
+Above unit
+Roots of f(x)=0 correspond to x-intercepts; simultaneous equations via intersection
+Read solutions off a graph, set up graph from a word problem
+"Use the graph to solve..."
+Misreading scale/axis values
+Quadratic Functions: Max/Min
+Completing the square, vertex form
+Algebra, quadratics
+y=a(x−h)²+k gives turning point (h,k)
+Convert to vertex form, state max/min
+Find min value of 2x²−4x+5
+Sign errors completing the square
+Quadratic Graphs
+Shape by sign of a, discriminant link
+Above
+Concavity from sign of a; roots from factorising/formula
+Sketch parabola with correct orientation & intercepts
+Sketch y=x²−5x+6
+Wrong direction of opening
+Quadratic Inequalities
+Sign diagrams / graph-based reasoning
+Quadratic graphs
+Solution set determined by where graph is above/below x-axis
+Solve ax²+bx+c >/< 0
+Solve x²−4>0
+Including/excluding boundary incorrectly
+Nature of Roots
+Discriminant b²−4ac
+Quadratic formula
+b²−4ac >0/=0/<0 → real distinct/equal/no real roots
+Determine root nature without solving fully
+"Show that the equation has two distinct real roots"
+Sign errors in discriminant calculation
+Coordinate Geometry: Line Basics
+Gradient, midpoint, distance, line equation
+Algebra, quadratics
+m=(y2−y1)/(x2−x1); y−y1=m(x−x1)
+Find gradient/midpoint/distance/equation
+Find equation of line through two points
+Mixing up (x,y) order in formulas
+Coordinate Geometry: Area & Ratio Theorem
+Shoelace-type area formula, section formula
+Line basics
+Ratio theorem for dividing a line in given ratio; area of polygon from vertices
+Compute area of triangle/quadrilateral from coordinates; find point dividing segment
+Find point P dividing AB in ratio 2:3
+Applying ratio theorem with reversed ratio
+Equation of a Circle
+Standard/general form of circle
+Coordinate geometry
+(x−a)²+(y−b)²=r²; completing the square from general form
+Find centre/radius, write circle equation
+Find equation of circle with given centre and radius
+Errors converting general form by completing the square
+Circle Geometry: Symmetric Properties
+Perpendicular bisector of chord, equal chords
+Basic geometry
+Perpendicular from centre bisects chord
+Prove/apply symmetry properties
+Find distance from centre to chord
+Assuming properties without justification in proofs
+Circle Geometry: Angle Properties
+Angle at centre, angle in semicircle, angles in same segment
+Above
+Angle at centre = 2× angle at circumference; angle in semicircle = 90°
+Find unknown angles using circle theorems
+"Find angle x, giving reasons"
+Missing the "giving reasons" justification
+Cyclic Quadrilaterals
+Opposite angles supplementary
+Angle properties
+Opposite angles of cyclic quadrilateral sum to 180°
+Solve for unknown angles
+Prove ABCD is cyclic
+Confusing exterior angle property
+Tangents to Circles
+Tangent–radius perpendicularity, tangent-chord angle, two-tangent theorem
+Angle properties
+Tangent ⊥ radius at point of contact; tangents from external point are equal
+Find angles/lengths involving tangents
+Prove tangent properties
+Forgetting tangent–radius right angle
+Binomial Theorem
+Binomial expansion, nCr notation, Pascal's triangle
+Algebra, indices
+(a+b)ⁿ = Σ nCr aⁿ⁻ʳbʳ
+Expand binomials, find a specific term/coefficient
+Find the coefficient of x³ in (2+x)⁷
+Sign errors with negative terms; misidentifying r
+Trigonometric Ratios
+SOH-CAH-TOA, right-triangle trig
+Geometry basics
+sin, cos, tan definitions in right triangles
+Find missing sides/angles
+Solve right-triangle problems
+Using wrong ratio for the given sides
+Sine Rule, Cosine Rule, Area of Triangle
+Non-right-triangle trig
+Trig ratios
+a/sinA=b/sinB=c/sinC; c²=a²+b²−2ab·cosC; Area=½ab sinC
+Solve triangles (SSA, SAS, SSS cases), find area
+Find missing side/angle in oblique triangle
+Ambiguous case (SSA) — missing second solution
+Bearings & Angles of Elevation/Depression
+Compass bearings, elevation/depression angles
+Sine/cosine rule
+Three-figure bearing notation; alternate angle relationships
+Solve navigation/height problems
+"Find the bearing of B from A"
+Bearing measured from wrong reference direction
+Circular Measure
+Radians, arc length, sector area
+Trig ratios
+s=rθ, A=½r²θ (θ in radians)
+Convert degrees↔radians, compute arc length/sector area/segment area
+Find area of a sector given radius and angle
+Using degrees instead of radians in formula
+Indices
+Laws of indices
+Basic algebra
+aᵐ·aⁿ=aᵐ⁺ⁿ, (aᵐ)ⁿ=aᵐⁿ, a⁰=1, a⁻ⁿ=1/aⁿ
+Simplify index expressions, solve index equations
+Simplify (2x³)²/x⁴
+Adding exponents when bases differ
+Logarithms
+Definition, log laws, change of base
+Indices
+log_a(xy)=log_a x+log_a y; log_a(x/y)=log_a x−log_a y; log_a xⁿ=n log_a x
+Simplify/solve log expressions and equations
+Solve log₂(x)+log₂(x−2)=3
+Forgetting domain restrictions (log of negative/zero undefined)
+Exponential & Log Equations
+Solving aˣ=b, converting between forms
+Indices, logs
+Taking logs of both sides; exponential form ↔ log form
+Solve exponential/log equations
+Solve 3ˣ=20
+Not checking extraneous solutions from log equations
+Exponential & Log Graphs
+Shape, asymptotes, intercepts
+Above
+y=aˣ (a>1 increasing, 0<a<1 decreasing), asymptote at y=0; y=log_a x asymptote at x=0
+Sketch and interpret exp/log graphs
+Sketch y=2ˣ and y=log₂x on same axes
+Missing the asymptote in sketches
+Trig Graphs
+Amplitude, period, phase shift for sin/cos/tan
+Trig ratios
+y=A sin(Bx+C)+D — amplitude A, period 2π/B
+Sketch transformed trig graphs, read off amplitude/period
+Sketch y=2sin(2x) for 0≤x≤2π
+Incorrect period calculation
+Trigonometric Equations
+Solving trig equations within a domain
+Trig graphs
+General solution then restrict to given interval
+Solve sinθ=k for 0°≤θ≤360°
+Solve 2cosθ=1 for given range
+Missing second solution in range
+Fundamental Trig Identities
+Pythagorean identities, quotient identity
+Trig ratios
+sin²θ+cos²θ=1; tanθ=sinθ/cosθ
+Prove/simplify identities
+"Prove that ... ≡ ..."
+Working both sides simultaneously instead of one side at a time
+Addition Formulae
+sin/cos/tan of sum and difference
+Fundamental identities
+sin(A±B)=sinAcosB±cosAsinB, etc.
+Expand/simplify using addition formulae
+Find exact value of sin75°
+Sign errors, especially for cos(A+B)
+Double Angle Formulae
+sin2A, cos2A (3 forms), tan2A
+Addition formulae
+cos2A=cos²A−sin²A=2cos²A−1=1−2sin²A
+Simplify/solve using double angle identities
+Solve cos2θ=cosθ
+Picking the wrong version of cos2A for the context
+5. Assessment Structure
+Across the notebook, each topic follows a consistent assessment pattern (visible from the Assignment/Test/Practice Paper files):
+Basic knowledge questions: definitions (e.g., "define a surd"), stating a law/rule, direct substitution into a formula (e.g., area of triangle = ½ab sinC)
+Standard application questions: single-technique problems — simplify a surd expression, solve a quadratic inequality, find the equation of a circle from given centre/radius, expand a binomial to a given power
+Difficult/multi-step questions: combining two techniques — e.g., coordinate geometry + circle equations, trig equations requiring an identity substitution first, binomial theorem combined with indices
+Interpretation/reasoning questions: circle geometry proofs ("prove that...", "hence show..."), word problems requiring translation into an equation (bearings/navigation, real-world graph applications)
+Recurring exam-style patterns seen in the practice papers (M1T1, M1T2, M2T2): multi-part structured questions (i)/(ii)/(iii) that build on each prior part's answer, "show that" lead-ins before a harder final part, and mixed-topic questions in the later/common tests (M2T2) that combine trigonometry with coordinate geometry or quadratics.
+6. Formula and Method Inventory
+Formula/Method
+Used For
+When to Use
+Conditions/Restrictions
+Common Mistakes
+√(ab) = √a·√b
+Simplifying surds
+Whenever a factor is a perfect square
+a,b ≥ 0
+Applying to sums instead of products
+Rationalise via conjugate
+Removing surds from denominator
+Denominator has one or two surd terms
+—
+Only multiplying numerator, not denominator, by conjugate
+Vertex form a(x−h)²+k
+Max/min of quadratic
+Finding turning point
+—
+Sign error on h (it's x−h, not x+h)
+Discriminant b²−4ac
+Nature of roots
+Determining root type without solving
+—
+Sign errors in substitution
+Distance formula √((x2−x1)²+(y2−y1)²)
+Distance between two points
+Coordinate geometry
+—
+Order of subtraction (doesn't matter due to squaring, but mixing x/y does)
+Midpoint formula ((x1+x2)/2,(y1+y2)/2)
+Midpoint of segment
+Coordinate geometry
+—
+Forgetting to divide by 2
+Circle equation (x−a)²+(y−b)²=r²
+Equation of circle
+Given centre/radius, or converting from general form
+—
+Sign of centre coordinates (a,b) is subtracted, easy to flip sign
+Angle at centre = 2× angle at circumference
+Circle angle problems
+Same arc, angle at centre vs circumference
+Angles subtend same arc
+Applying when angles are on different arcs
+Angle in semicircle = 90°
+Circle angle problems
+Diameter as one side of triangle
+—
+Assuming any chord is a diameter
+Opposite angles of cyclic quadrilateral sum to 180°
+Cyclic quadrilateral problems
+Quadrilateral inscribed in circle
+All 4 vertices on the circle
+Confusing with parallelogram angle properties
+Two tangents from external point are equal
+Tangent problems
+Two tangent segments from same external point
+—
+Assuming equal length without stating the theorem
+Binomial expansion (a+b)ⁿ=Σ nCr aⁿ⁻ʳbʳ
+Expanding binomials
+Any positive integer power
+n is a positive integer (for this level)
+Off-by-one in r indexing; sign errors when b is negative
+Sine Rule a/sinA=b/sinB=c/sinC
+Solving oblique triangles
+Given AAS/ASA or SSA
+SSA case may have 0, 1, or 2 solutions
+Missing the ambiguous second solution
+Cosine Rule c²=a²+b²−2ab cosC
+Solving oblique triangles
+Given SAS or SSS
+—
+Misassigning which side is "c" (opposite the known angle)
+Area = ½ab sinC
+Area of triangle
+Given two sides and included angle
+—
+Using an angle that isn't the included angle
+Arc length s=rθ
+Circular measure
+θ in radians
+θ must be in radians
+Using degrees without converting
+Sector area A=½r²θ
+Circular measure
+θ in radians
+θ must be in radians
+Same as above
+Laws of indices
+Simplifying expressions/equations
+Any expression with powers
+Bases must match to add/subtract exponents directly
+Adding exponents of different bases
+log_a(xy)=log_a x + log_a y (and related laws)
+Simplifying/solving log expressions
+Combining or splitting logs
+Arguments must be positive
+Forgetting domain restriction, leading to invalid solutions
+sin²θ+cos²θ=1
+Proving/simplifying trig identities
+Converting between sin/cos, solving equations
+—
+Forgetting the identity only relates sin² and cos², not sin and cos directly
+Addition formulae sin(A±B), cos(A±B), tan(A±B)
+Exact values, simplifying, solving equations
+Angle is a sum/difference of known angles
+—
+Sign confusion, especially cos(A+B) minus sign
+Double angle formulae (3 versions of cos2A)
+Simplifying/solving equations with 2θ
+Choose version matching what's given (sin only, cos only, or mixed)
+—
+Using wrong version, leading to unsolvable/incorrect equation
+7. Overlap and Connections
+Algebra (surds, indices) underpins nearly every later topic — simplification steps in quadratics, logs, and binomial expansions all rely on it.
+Quadratic functions ↔ Graphical solutions: the graph-reading techniques in Topic 2 are directly applied to quadratic graphs in Topic 4.
+Coordinate geometry ↔ Circle geometry: the "Equation of a Circle" worksheet (Topic 5) requires circle geometry vocabulary (centre, radius) from Topic 3, and circle geometry proofs sometimes use coordinate methods to verify.
+Indices ↔ Logarithms ↔ Exponential graphs: a single connected chain — logs are defined as the inverse of indices, and the graphs are inverses of each other (reflections in y=x).
+Trigonometric ratios → Sine/Cosine Rule → Circular Measure → Trig Graphs/Identities: this is the most interconnected chain in the notebook — each later trig topic assumes fluency in the earlier one, culminating in equations that require identities (Topic 10) to solve.
+Binomial Theorem ↔ Indices: expansions frequently require simplifying index expressions within each term.
+Bearings ↔ Coordinate geometry: real-world bearing problems sometimes get solved using coordinate/vector methods as an alternative to pure trig.
+8. Difficulty Progression
+Level
+Topics/Concepts
+Why
+Foundation
+Surds basics, laws of indices, basic graph shapes, trig ratios (SOH-CAH-TOA), circle theorem statements
+Single-step recall/application of a definition or rule
+Basic application
+Rationalising, simplifying logs, quadratic graph sketching, midpoint/distance/gradient, arc length & sector area, binomial expansion of simple terms
+Direct one-formula application to a slightly more complex input
+Intermediate application
+Quadratic inequalities, nature of roots, equation of a circle from general form, sine/cosine rule (including ambiguous case), addition formulae, exponential/log equations
+Requires selecting the correct method among several, or a short 2-step process
+Advanced application
+Circle geometry proofs, mixed coordinate-geometry problems, trigonometric equations requiring identity substitution first, double-angle equation solving, multi-part exam-style questions combining topics
+Requires combining multiple concepts, justifying reasoning, or working backward from a "show that" statement
+9. Curriculum JSON
+{
+"subject": "Mathematics (Additional Mathematics, Y3RP 2026)",
+"major_topics": [
+{
+"id": "surds",
+"name": "Surds",
+"description": "Definition, simplification, and manipulation of irrational roots; rationalisation and surd equations.",
+"prerequisites": [],
+"subtopics": [
+{
+"id": "surds_definition_operations",
+"name": "Definition and Operation of Surds",
+"concepts": ["irrational numbers", "simplifying surds", "adding/subtracting like surds", "multiplying surds"],
+"skills": ["simplify surd expressions", "combine like surds"],
+"formulas_and_methods": ["sqrt(ab) = sqrt(a)*sqrt(b)"],
+"common_mistakes": ["treating sqrt(a)+sqrt(b) as sqrt(a+b)"],
+"difficulty": "foundation"
+},
+{
+"id": "surds_rationalisation_equations",
+"name": "Rationalisation and Surd Equations",
+"concepts": ["rationalising denominators", "conjugates", "solving surd equations"],
+"skills": ["rationalise single/binomial surd denominators", "solve and verify surd equations"],
+"formulas_and_methods": ["multiply by conjugate"],
+"common_mistakes": ["not checking for extraneous roots after squaring"],
+"difficulty": "basic"
+}
+]
+},
+{
+"id": "graphical_solutions",
+"name": "Graphical Solutions",
+"description": "Reading and applying graphs of basic functions to solve equations and model real-world contexts.",
+"prerequisites": ["surds"],
+"subtopics": [
+{
+"id": "graphs_basic_functions",
+"name": "Graphs of Basic Functions",
+"concepts": ["linear", "quadratic", "cubic", "reciprocal graph shapes"],
+"skills": ["sketch standard graphs", "identify key features"],
+"formulas_and_methods": [],
+"common_mistakes": ["confusing transformation effects"],
+"difficulty": "foundation"
+},
+{
+"id": "graphical_solutions_equations",
+"name": "Graphical Solutions of Equations",
+"concepts": ["intersection points as solutions"],
+"skills": ["read solutions from graphs", "set up simultaneous graphical solutions"],
+"formulas_and_methods": [],
+"common_mistakes": ["misreading axis scale"],
+"difficulty": "basic"
+},
+{
+"id": "graphs_real_world",
+"name": "Applications of Graphs in Real-World Contexts",
+"concepts": ["modelling real scenarios with graphs"],
+"skills": ["translate word problems into graphs", "interpret graph features in context"],
+"formulas_and_methods": [],
+"common_mistakes": ["ignoring units/context when reading values"],
+"difficulty": "intermediate"
+}
+]
+},
+{
+"id": "circle_geometry",
+"name": "Circle Geometry",
+"description": "Symmetric and angle properties of circles, cyclic quadrilaterals, and tangents.",
+"prerequisites": [],
+"subtopics": [
+{"id": "circle_symmetric_properties", "name": "Symmetric Properties of Circles", "concepts": ["perpendicular bisector of chord", "equal chords"], "skills": ["apply symmetry properties to find lengths"], "formulas_and_methods": ["perpendicular from centre bisects chord"], "common_mistakes": ["assuming properties without justification"], "difficulty": "foundation"},
+{"id": "circle_angle_properties", "name": "Angle Properties of Circles", "concepts": ["angle at centre", "angle in semicircle", "angles in same segment"], "skills": ["find unknown angles with reasons"], "formulas_and_methods": ["angle at centre = 2x angle at circumference", "angle in semicircle = 90 degrees"], "common_mistakes": ["applying theorem to angles on different arcs"], "difficulty": "basic"},
+{"id": "cyclic_quadrilaterals", "name": "Cyclic Quadrilaterals", "concepts": ["opposite angles supplementary"], "skills": ["solve for unknown angles", "prove concyclic points"], "formulas_and_methods": ["opposite angles sum to 180 degrees"], "common_mistakes": ["confusing with parallelogram properties"], "difficulty": "intermediate"},
+{"id": "tangents", "name": "Tangents", "concepts": ["tangent-radius perpendicularity", "tangent-chord angle", "two-tangent theorem"], "skills": ["find angles/lengths involving tangents"], "formulas_and_methods": ["tangent perpendicular to radius", "tangents from external point equal"], "common_mistakes": ["forgetting tangent-radius right angle"], "difficulty": "advanced"}
+]
+},
+{
+"id": "quadratic_functions",
+"name": "Quadratic Functions",
+"description": "Maximum/minimum values, graphs, inequalities, and nature of roots of quadratics.",
+"prerequisites": ["surds"],
+"subtopics": [
+{"id": "quad_max_min", "name": "Max and Min Values", "concepts": ["completing the square", "vertex form"], "skills": ["convert to vertex form", "state max/min value"], "formulas_and_methods": ["a(x-h)^2 + k"], "common_mistakes": ["sign errors completing the square"], "difficulty": "basic"},
+{"id": "quad_graphs", "name": "Graphs of Quadratic Functions", "concepts": ["concavity", "intercepts", "turning point"], "skills": ["sketch parabolas accurately"], "formulas_and_methods": [], "common_mistakes": ["wrong direction of opening"], "difficulty": "basic"},
+{"id": "quad_inequalities", "name": "Quadratic Inequalities", "concepts": ["sign diagrams"], "skills": ["solve quadratic inequalities"], "formulas_and_methods": [], "common_mistakes": ["boundary inclusion/exclusion errors"], "difficulty": "intermediate"},
+{"id": "nature_of_roots", "name": "Nature of Roots", "concepts": ["discriminant"], "skills": ["determine root type without full solving"], "formulas_and_methods": ["b^2 - 4ac"], "common_mistakes": ["sign errors in substitution"], "difficulty": "intermediate"}
+]
+},
+{
+"id": "coordinate_geometry",
+"name": "Coordinate Geometry",
+"description": "Gradient, midpoint, distance, line equations, area of plane figures, ratio theorem, and equation of a circle.",
+"prerequisites": ["quadratic_functions"],
+"subtopics": [
+{"id": "line_basics", "name": "Gradient, Midpoint, Distance, Equation of Line", "concepts": ["gradient", "midpoint", "distance", "line equation"], "skills": ["find gradient/midpoint/distance/equation"], "formulas_and_methods": ["m=(y2-y1)/(x2-x1)", "distance formula", "midpoint formula"], "common_mistakes": ["mixing up coordinate order"], "difficulty": "foundation"},
+{"id": "area_ratio_theorem", "name": "Area of Plane Figures, Ratio Theorem, Quadrilaterals", "concepts": ["polygon area from coordinates", "section/ratio formula"], "skills": ["compute area from vertices", "find point dividing segment in given ratio"], "formulas_and_methods": ["shoelace-type area formula", "ratio theorem"], "common_mistakes": ["reversed ratio application"], "difficulty": "intermediate"},
+{"id": "equation_of_circle", "name": "Equation of a Circle", "concepts": ["standard and general form"], "skills": ["find centre/radius", "write circle equation", "complete the square from general form"], "formulas_and_methods": ["(x-a)^2 + (y-b)^2 = r^2"], "common_mistakes": ["sign error on centre coordinates"], "difficulty": "intermediate"}
+]
+},
+{
+"id": "binomial_theorem",
+"name": "Binomial Theorem",
+"description": "Binomial expansion and its applications.",
+"prerequisites": ["surds"],
+"subtopics": [
+{"id": "binomial_theorem_core", "name": "Binomial Theorem", "concepts": ["nCr notation", "Pascal's triangle", "general term"], "skills": ["expand binomials to a given power"], "formulas_and_methods": ["(a+b)^n = sum of nCr a^(n-r) b^r"], "common_mistakes": ["off-by-one indexing", "sign errors with negative terms"], "difficulty": "intermediate"},
+{"id": "binomial_applications", "name": "Applications of Binomial Theorem", "concepts": ["finding specific term/coefficient"], "skills": ["find coefficient of x^k in an expansion"], "formulas_and_methods": [], "common_mistakes": ["misidentifying r for the desired term"], "difficulty": "advanced"}
+]
+},
+{
+"id": "trigonometry_ratios_rules",
+"name": "Trigonometry — Ratios, Rules, Bearings",
+"description": "Right-triangle trig ratios, sine/cosine rule, area of triangle, bearings, elevation/depression.",
+"prerequisites": ["coordinate_geometry"],
+"subtopics": [
+{"id": "trig_ratios", "name": "Trigonometric Ratios", "concepts": ["SOH-CAH-TOA"], "skills": ["find missing sides/angles in right triangles"], "formulas_and_methods": ["sin, cos, tan definitions"], "common_mistakes": ["using wrong ratio for given sides"], "difficulty": "foundation"},
+{"id": "sine_cosine_rule", "name": "Sine Rule, Cosine Rule, Area of Triangle", "concepts": ["oblique triangle solving", "ambiguous case"], "skills": ["solve triangles SSA/SAS/SSS", "find area"], "formulas_and_methods": ["a/sinA=b/sinB=c/sinC", "c^2=a^2+b^2-2ab*cosC", "Area=(1/2)ab*sinC"], "common_mistakes": ["missing ambiguous second solution"], "difficulty": "intermediate"},
+{"id": "bearings_elevation", "name": "Bearings, Angle of Elevation and Depression", "concepts": ["three-figure bearings", "elevation/depression angles"], "skills": ["solve navigation/height problems"], "formulas_and_methods": [], "common_mistakes": ["bearing measured from wrong reference direction"], "difficulty": "advanced"}
+]
+},
+{
+"id": "circular_measure",
+"name": "Circular Measure",
+"description": "Radian measure, arc length, and sector/segment area.",
+"prerequisites": ["trigonometry_ratios_rules"],
+"subtopics": [
+{"id": "circular_measure_core", "name": "Circular Measure", "concepts": ["radians", "arc length", "sector area"], "skills": ["convert degrees/radians", "compute arc length and sector area"], "formulas_and_methods": ["s=r*theta", "A=(1/2)r^2*theta"], "common_mistakes": ["using degrees instead of radians"], "difficulty": "intermediate"}
+]
+},
+{
+"id": "indices_logarithms",
+"name": "Indices, Logarithms, Exponential & Log Functions",
+"description": "Laws of indices, logarithms, exponential/log equations and graphs.",
+"prerequisites": ["surds"],
+"subtopics": [
+{"id": "indices_laws", "name": "Laws of Indices", "concepts": ["exponent rules"], "skills": ["simplify index expressions", "solve index equations"], "formulas_and_methods": ["a^m*a^n=a^(m+n)", "(a^m)^n=a^(mn)", "a^0=1", "a^-n=1/a^n"], "common_mistakes": ["adding exponents of different bases"], "difficulty": "foundation"},
+{"id": "logarithms", "name": "Logarithms", "concepts": ["log laws", "change of base"], "skills": ["simplify/solve log expressions and equations"], "formulas_and_methods": ["log_a(xy)=log_a x + log_a y", "log_a(x/y)=log_a x - log_a y", "log_a(x^n)=n*log_a x"], "common_mistakes": ["ignoring domain restrictions"], "difficulty": "intermediate"},
+{"id": "exp_log_equations", "name": "Exponential and Logarithmic Equations", "concepts": ["solving a^x=b"], "skills": ["solve exponential/log equations"], "formulas_and_methods": ["take logs of both sides"], "common_mistakes": ["not checking extraneous log solutions"], "difficulty": "intermediate"},
+{"id": "exp_log_graphs", "name": "Exponential and Log Graphs", "concepts": ["asymptotes", "growth/decay shape"], "skills": ["sketch and interpret exp/log graphs"], "formulas_and_methods": [], "common_mistakes": ["missing the asymptote"], "difficulty": "intermediate"}
+]
+},
+{
+"id": "trig_functions_identities",
+"name": "Trigonometric Functions, Identities & Equations",
+"description": "Graphs of trig functions, trig equations, fundamental identities, addition and double-angle formulae.",
+"prerequisites": ["circular_measure"],
+"subtopics": [
+{"id": "trig_graphs", "name": "Graphs of Trigonometric Functions", "concepts": ["amplitude", "period", "phase shift"], "skills": ["sketch transformed trig graphs"], "formulas_and_methods": ["y=A sin(Bx+C)+D"], "common_mistakes": ["incorrect period calculation"], "difficulty": "intermediate"},
+{"id": "trig_equations", "name": "Trigonometric Equations", "concepts": ["solving within a domain"], "skills": ["solve trig equations for a given range"], "formulas_and_methods": [], "common_mistakes": ["missing solutions in range"], "difficulty": "advanced"},
+{"id": "trig_identities", "name": "Fundamental Trigonometric Identities", "concepts": ["Pythagorean identity", "quotient identity"], "skills": ["prove/simplify identities"], "formulas_and_methods": ["sin^2(theta)+cos^2(theta)=1", "tan(theta)=sin(theta)/cos(theta)"], "common_mistakes": ["working both sides at once"], "difficulty": "advanced"},
+{"id": "addition_formulae", "name": "Addition Formulae", "concepts": ["sin/cos/tan of sum/difference"], "skills": ["expand/simplify using addition formulae"], "formulas_and_methods": ["sin(A+/-B)=sinAcosB +/- cosAsinB"], "common_mistakes": ["sign errors"], "difficulty": "advanced"},
+{"id": "double_angle", "name": "Double Angle Formulae", "concepts": ["sin2A, cos2A (3 forms), tan2A"], "skills": ["simplify/solve using double angle identities"], "formulas_and_methods": ["cos2A=cos^2A-sin^2A=2cos^2A-1=1-2sin^2A"], "common_mistakes": ["choosing wrong version of cos2A"], "difficulty": "advanced"}
+]
+}
+]
+}
