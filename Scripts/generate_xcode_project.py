@@ -341,9 +341,12 @@ class XcodeProject:
         )
 
         resource_build_refs = [
-            f"\t\t\t\t{resource_build_files[rel]} /* {resource_refs[rel][2]} in Resources */ = {{isa = PBXBuildFile; fileRef = {resource_refs[rel][0]}; }};"
+            f"\t\t\t\t{resource_build_files[rel]} /* {resource_refs[rel][2]} in Resources */,"
             for rel in sorted(resource_build_files)
         ]
+
+
+
         resources_build_phase = (
             f"\t\t{resources_build_phase_uuid} /* Resources */ = {{\n"
             f"\t\t\tisa = PBXResourcesBuildPhase;\n"

@@ -287,8 +287,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				0549215F752CB2A44DECC0C1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C049C4BD5CCFA7B5321C6DF7; };
-				6754FD5945A84B7249186344 /* curriculum.json in Resources */ = {isa = PBXBuildFile; fileRef = 156D9922E93FB146CB94C041; };
+				0549215F752CB2A44DECC0C1 /* Assets.xcassets in Resources */,
+				6754FD5945A84B7249186344 /* curriculum.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
