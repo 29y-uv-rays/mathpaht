@@ -49,22 +49,32 @@ struct MarkingResult: Codable {
 
 actor NIMClient {
     static let shared = NIMClient()
-    
-    private let baseURL = URL(string: "https://integrate.api.nvidia.com/v1/chat/completions")!
-    private let model = "nvidia/llama-3.1-nemotron-70b-instruct"
+
+    /// NVIDIA NIM OpenAI-compatible API root. Chat-completions resolves to
+    /// `{baseURL}/chat/completions`. Kept as the base URL (not the full
+    /// chat-completions URL) so future endpoints under `/v1` can share it.
+    private let baseURL = URL(string: "https://integrate.api.nvidia.com/v1")!
+    private let chatCompletionsPath = "chat/completions"
+    private let model = "openai/gpt-oss-20b"
     private let maxRetries = 3
     private let initialDelay: UInt64 = 500_000_000
-    
+
     private var apiKey: String? {
         KeychainManager.getKey()
     }
-    
-    private func requestBody(messages: [[String: String]], temperature: Double = 0.2) -> [String: Any] {
+
+    /// Build an OpenAI-compatible chat-completions request body for the
+    /// configured NIM model. Reasoning-capable models such as
+    /// `openai/gpt-oss-20b` also surface a separate `reasoning_content` field
+    /// in their response; that field is intentionally not surfaced to the UI.
+    private func requestBody(messages: [[String: String]]) -> [String: Any] {
         return [
             "model": model,
             "messages": messages,
-            "temperature": temperature,
-            "max_tokens": 2048
+            "temperature": 1,
+            "top_p": 1,
+            "max_tokens": 4096,
+            "stream": false
         ]
     }
     
@@ -95,15 +105,22 @@ actor NIMClient {
     }
     
     private func executeOnce(messages: [[String: String]], key: String) async throws -> String {
-        var req = URLRequest(url: baseURL)
+        // Resolve `/v1/chat/completions` preserving the embedded `/` in the
+        // path. `URL.appendingPathComponent` percent-encodes the slash, so
+        // build the full URL via the relative-to initializer instead.
+        guard let url = URL(string: chatCompletionsPath, relativeTo: baseURL)?.absoluteURL else {
+            throw NIMError.invalidURL
+        }
+
+        var req = URLRequest(url: url)
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
         req.timeoutInterval = 30
-        
+
         let body = requestBody(messages: messages)
         req.httpBody = try JSONSerialization.data(withJSONObject: body)
-        
+
         let (data, response) = try await URLSession.shared.data(for: req)
         guard let http = response as? HTTPURLResponse else {
             throw NIMError.invalidResponse
@@ -112,7 +129,11 @@ actor NIMClient {
             let text = String(data: data, encoding: .utf8) ?? "Unknown error"
             throw NIMError.apiError("HTTP \(http.statusCode): \(text)")
         }
-        
+
+        // Only the user-facing `content` is read here. Reasoning-capable
+        // models also send a sibling `reasoning_content` chain-of-thought
+        // field; reading `content` is unaffected by its absence or presence,
+        // and we deliberately do not surface or log the reasoning field.
         let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
         guard let choices = json?["choices"] as? [[String: Any]], let first = choices.first, let message = first["message"] as? [String: Any], let content = message["content"] as? String else {
             throw NIMError.invalidResponse
