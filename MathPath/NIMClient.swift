@@ -50,10 +50,17 @@ struct MarkingResult: Codable {
 actor NIMClient {
     static let shared = NIMClient()
 
-    /// NVIDIA NIM OpenAI-compatible API root. Chat-completions resolves to
-    /// `{baseURL}/chat/completions`. Kept as the base URL (not the full
-    /// chat-completions URL) so future endpoints under `/v1` can share it.
-    private let baseURL = URL(string: "https://integrate.api.nvidia.com/v1")!
+    /// NVIDIA NIM OpenAI-compatible API root. The trailing slash here is
+    /// load-bearing: `URL(string:relativeTo:)` follows RFC 3986 and drops the
+    /// last path segment of the base when merging a relative string that does
+    /// not begin with `/`. Without the trailing slash, `/v1` is treated as a
+    /// leaf and `chat/completions` would replace it, giving
+    /// `https://integrate.api.nvidia.com/chat/completions` instead of
+    /// `https://integrate.api.nvidia.com/v1/chat/completions` and producing a
+    /// 404 from NIM. Do NOT remove the trailing slash.
+    /// Kept as the base URL (not the full chat-completions URL) so future
+    /// endpoints under `/v1` can share it.
+    private let baseURL = URL(string: "https://integrate.api.nvidia.com/v1/")!
     private let chatCompletionsPath = "chat/completions"
     private let model = "openai/gpt-oss-20b"
     private let maxRetries = 3
@@ -107,7 +114,9 @@ actor NIMClient {
     private func executeOnce(messages: [[String: String]], key: String) async throws -> String {
         // Resolve `/v1/chat/completions` preserving the embedded `/` in the
         // path. `URL.appendingPathComponent` percent-encodes the slash, so
-        // build the full URL via the relative-to initializer instead.
+        // build the full URL via the relative-to initializer instead. The
+        // base URL's trailing slash (see `baseURL`) is what keeps RFC 3986
+        // from dropping `/v1` when merging the relative path.
         guard let url = URL(string: chatCompletionsPath, relativeTo: baseURL)?.absoluteURL else {
             throw NIMError.invalidURL
         }

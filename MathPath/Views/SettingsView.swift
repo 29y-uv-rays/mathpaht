@@ -94,9 +94,10 @@ struct SettingsView: View {
             HStack {
                 Image(systemName: "wifi")
                     .foregroundStyle(.secondary)
-                Text("Network calls go to integrate.api.nvidia.com")
+                Text("Network calls go to https://integrate.api.nvidia.com/v1/chat/completions")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
             }
         }
     }

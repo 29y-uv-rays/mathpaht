@@ -20,6 +20,7 @@ struct MathPathApp: App {
         WindowGroup {
             MainTabView()
                 .modelContainer(modelContainer)
+                .preferredColorScheme(.dark)
                 .task {
                     scheduleDefaultReminderIfPermitted()
                 }
