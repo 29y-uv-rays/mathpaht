@@ -19,7 +19,7 @@ final class MathPathUITests: XCTestCase {
     func testLaunch() {
         let app = launchApp()
         app.launch()
-        XCTAssertTrue(app.wait(forState: .runningForeground, timeout: 5))
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 5))
     }
 
     func testTabNavigation() {
