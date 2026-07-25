@@ -483,8 +483,8 @@
 		D2404CB23DF0D607732C6BB6 /* Build configuration list for PBXNativeTarget "MathPath" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				FA5DFAB14DF2083EDD571373 /* Debug */,
-				BEC32DBF7501DC4D59A0ED0A /* Release */,
+				28253EE1A07FE3C8DE852DAB /* Debug */,
+				15902C2976B2D7CD80F851F1 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -510,8 +510,8 @@
 		4568137E38831716D1202463 /* Build configuration list for PBXProject "MathPath" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				FA5DFAB14DF2083EDD571373 /* Debug */,
-				BEC32DBF7501DC4D59A0ED0A /* Release */,
+				28253EE1A07FE3C8DE852DAB /* Debug */,
+				15902C2976B2D7CD80F851F1 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -123,6 +123,16 @@ class XcodeProject:
     def _uuid(self, *parts: str) -> str:
         return make_uuid(*parts)
 
+    @property
+    def app_debug_uuid(self) -> str:
+        """XCBuildConfiguration UUID for the application's Debug configuration."""
+        return self._uuid("buildConfig", "Debug", "MathPath")
+
+    @property
+    def app_release_uuid(self) -> str:
+        """XCBuildConfiguration UUID for the application's Release configuration."""
+        return self._uuid("buildConfig", "Release", "MathPath")
+
     def generate(self) -> str:
         target_files: Dict[str, List[Tuple[str, str, str]]] = {}
         for target_name, meta in TARGETS.items():
@@ -513,14 +523,20 @@ class XcodeProject:
             test_build_configs.append(self._build_configuration("Debug", target_name, is_app=False))
             test_build_configs.append(self._build_configuration("Release", target_name, is_app=False))
 
-        # Configuration lists
+        #        Configuration lists
         config_lists: List[str] = []
+        # The project's master configuration list and the default (application)
+        # target's configuration list share the same Debug/Release entries.
+        # These must reference the application's XCBuildConfiguration UUIDs
+        # (which include the "MathPath" target name in their hash) so that
+        # xcodebuild can resolve build settings such as
+        # PRODUCT_BUNDLE_IDENTIFIER = com.mathpath.MathPath.
         config_lists.append(
             self._config_list(
                 uuid=app_target_config_list,
                 name="Build configuration list for PBXNativeTarget \"MathPath\"",
-                debug_uuid=self.build_config_debug_uuid,
-                release_uuid=self.build_config_release_uuid,
+                debug_uuid=self.app_debug_uuid,
+                release_uuid=self.app_release_uuid,
             )
         )
         for target_name in ("MathPathTests", "MathPathUITests"):
@@ -537,8 +553,8 @@ class XcodeProject:
             self._config_list(
                 uuid=self.build_config_list_project_uuid,
                 name="Build configuration list for PBXProject \"MathPath\"",
-                debug_uuid=self.build_config_debug_uuid,
-                release_uuid=self.build_config_release_uuid,
+                debug_uuid=self.app_debug_uuid,
+                release_uuid=self.app_release_uuid,
             )
         )
 

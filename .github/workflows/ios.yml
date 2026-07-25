@@ -3,6 +3,8 @@ name: iOS Build and Test
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
@@ -18,78 +20,132 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Select Xcode 15
+      - name: Select Xcode
         run: |
-          # Try common Xcode 15 locations; fall back to whichever Xcode is newest.
-          for xcode in /Applications/Xcode_15.4.app /Applications/Xcode_15.3.app /Applications/Xcode_15.2.app /Applications/Xcode_15.1.app /Applications/Xcode_15.0.1.app /Applications/Xcode_15.0.app; do
-            if [ -d "$xcode" ]; then
-              sudo xcode-select --switch "$xcode/Contents/Developer"
+          # Pick the newest installed Xcode. The project requires Xcode 15+.
+          xcode_path=""
+          for candidate in $(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V -r); do
+            sudo xcode-select --switch "$candidate/Contents/Developer"
+            version="$(xcodebuild -version | awk '/Xcode/ {print $2}' | head -1)"
+            major="$(echo "$version" | cut -d. -f1)"
+            if [ "${major:-0}" -ge 15 ] 2>/dev/null; then
+              xcode_path="$candidate"
               break
             fi
           done
-          echo "Selected Xcode:"
+
+          if [ -z "$xcode_path" ]; then
+            echo "::error::No compatible Xcode (>= 15) found under /Applications."
+            echo "Installed:"
+            ls -d /Applications/Xcode*.app 2>/dev/null || true
+            exit 1
+          fi
+          echo "Using Xcode: $xcode_path"
           xcode-select -p
           xcodebuild -version
 
       - name: Validate Xcode project metadata
         run: |
-          echo "Schemes:"
-          xcodebuild -project "${{ env.PROJECT }}" -list
+          xcodebuild -project "$PROJECT" -list
 
       - name: Determine iOS Simulator destination
         id: destination
         run: |
-          DEST=$(python3 - <<'PY'
+          cat > /tmp/find_dest.py <<'PY'
           import json, subprocess, re, sys
+
           try:
-              out = subprocess.check_output(['xcrun', 'simctl', 'list', 'devices', 'available', '-j'], text=True)
-              data = json.loads(out)
-              candidates = []
-              os_version_re = re.compile(r'iOS[-\s]([\d\.]+)')
-              for runtime, devices in data.get('devices', {}).items():
-                  if 'iOS' not in runtime:
+              raw = subprocess.check_output(
+                  ['xcrun', 'simctl', 'list', 'devices', 'available', '-j'],
+                  text=True,
+              )
+          except subprocess.CalledProcessError as e:
+              print(f"simctl list failed: {e}", file=sys.stderr)
+              sys.exit(1)
+
+          try:
+              data = json.loads(raw)
+          except json.JSONDecodeError as e:
+              print(f"could not parse simctl JSON: {e}", file=sys.stderr)
+              sys.exit(1)
+
+          def ver_tuple(v):
+              parts = v.split('.')
+              out = []
+              for p in parts:
+                  try:
+                      out.append(int(p))
+                  except ValueError:
+                      out.append(0)
+              return tuple(out)
+
+          def version_startswith(v, prefix):
+              return v == prefix or v.startswith(prefix + '.')
+
+          candidates = []
+          for runtime, devices in data.get('devices', {}).items():
+              if 'iOS' not in runtime:
+                  continue
+              m = re.search(r'iOS-([0-9-]+)', runtime)
+              if not m:
+                  continue
+              os_version = m.group(1).replace('-', '.')
+              for d in devices:
+                  if d.get('isAvailable') is False:
                       continue
-                  m = os_version_re.search(runtime)
-                  if not m:
+                  avail = d.get('availability') or ''
+                  if avail and 'available' not in avail.lower():
                       continue
-                  os_version = m.group(1)
-                  for d in devices:
-                      if d.get('availability') == '(available)' and d.get('isAvailable'):
-                          candidates.append((os_version, d.get('name', ''), runtime))
-              # Prefer iPhone 15 on iOS 17.x
-              for os_version, name, _ in candidates:
-                  if 'iPhone 15' in name and os_version.startswith('17.'):
-                      print(f"platform=iOS Simulator,name={name},OS={os_version}")
-                      sys.exit(0)
-              for os_version, name, _ in candidates:
-                  if 'iPhone' in name and os_version.startswith('17.'):
-                      print(f"platform=iOS Simulator,name={name},OS={os_version}")
-                      sys.exit(0)
-              # Fall back to any iPhone on any iOS
-              for os_version, name, _ in candidates:
-                  if 'iPhone' in name:
-                      print(f"platform=iOS Simulator,name={name},OS={os_version}")
-                      sys.exit(0)
-          except Exception as e:
-              print(f"Could not determine simulator: {e}", file=sys.stderr)
-          PY')
-          if [ -z "$DEST" ]; then
-            echo "Could not determine iOS Simulator destination" >&2
+                  candidates.append((os_version, d.get('name', ''), runtime))
+
+          # 1) Prefer iPhone 15 on iOS 17.x (newest first)
+          for os_version, name, _ in sorted(
+              candidates, key=lambda c: ver_tuple(c[0]), reverse=True
+          ):
+              if name == 'iPhone 15' and version_startswith(os_version, '17'):
+                  print(f"platform=iOS Simulator,name={name},OS={os_version}")
+                  sys.exit(0)
+
+          # 2) Any iPhone on iOS 17.x (newest first)
+          for os_version, name, _ in sorted(
+              candidates, key=lambda c: ver_tuple(c[0]), reverse=True
+          ):
+              if 'iPhone' in name and version_startswith(os_version, '17'):
+                  print(f"platform=iOS Simulator,name={name},OS={os_version}")
+                  sys.exit(0)
+
+          # 3) Fallback: any iPhone on any iOS (newest first)
+          for os_version, name, _ in sorted(
+              candidates, key=lambda c: ver_tuple(c[0]), reverse=True
+          ):
+              if 'iPhone' in name:
+                  print(f"platform=iOS Simulator,name={name},OS={os_version}")
+                  sys.exit(0)
+
+          print('No iPhone simulator found in simctl list.', file=sys.stderr)
+          sys.exit(1)
+          PY
+
+          DEST="$(python3 /tmp/find_dest.py)"
+          rc=$?
+          if [ $rc -ne 0 ] || [ -z "$DEST" ]; then
+            echo "::error::Could not determine iOS Simulator destination."
+            xcrun simctl list devices available || true
             exit 1
           fi
-          echo "DESTINATION=$DEST" >> "$GITHUB_ENV"
           echo "Using destination: $DEST"
+          echo "DESTINATION=$DEST" >> "$GITHUB_ENV"
 
       - name: Build app for iOS Simulator
         run: |
           set -o pipefail
           xcodebuild clean build \
-            -project "${{ env.PROJECT }}" \
-            -scheme "${{ env.SCHEME }}" \
-            -destination "${{ env.DESTINATION }}" \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -destination "$DESTINATION" \
             -configuration Debug \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_REQUIRED=NO \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="-" \
             ONLY_ACTIVE_ARCH=NO \
             | tee build.log
 
@@ -97,13 +153,14 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild test \
-            -project "${{ env.PROJECT }}" \
-            -scheme "${{ env.SCHEME }}" \
-            -destination "${{ env.DESTINATION }}" \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -destination "$DESTINATION" \
             -configuration Debug \
+            -derivedDataPath build \
             -only-testing:MathPathTests \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_REQUIRED=NO \
+            -resultBundlePath unit-tests.xcresult \
+            CODE_SIGN_IDENTITY="-" \
             ONLY_ACTIVE_ARCH=NO \
             | tee unit-tests.log
 
@@ -111,13 +168,14 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild test \
-            -project "${{ env.PROJECT }}" \
-            -scheme "${{ env.SCHEME }}" \
-            -destination "${{ env.DESTINATION }}" \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -destination "$DESTINATION" \
             -configuration Debug \
+            -derivedDataPath build \
             -only-testing:MathPathUITests \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_REQUIRED=NO \
+            -resultBundlePath ui-tests.xcresult \
+            CODE_SIGN_IDENTITY="-" \
             ONLY_ACTIVE_ARCH=NO \
             | tee ui-tests.log
 
@@ -130,4 +188,7 @@ jobs:
             build.log
             unit-tests.log
             ui-tests.log
+            unit-tests.xcresult
+            ui-tests.xcresult
           if-no-files-found: ignore
+          retention-days: 7

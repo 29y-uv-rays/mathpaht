@@ -21,9 +21,21 @@ struct MathPathApp: App {
             MainTabView()
                 .modelContainer(modelContainer)
                 .task {
-                    scheduleDefaultReminder()
+                    scheduleDefaultReminderIfPermitted()
                 }
         }
+    }
+
+    private func scheduleDefaultReminderIfPermitted() {
+        let env = ProcessInfo.processInfo.environment
+        if env["MATHPATH_UI_TESTING"] == "1" || env["UITESTING"] == "1" {
+            return
+        }
+        let args = ProcessInfo.processInfo.arguments
+        if args.contains("--ui-testing") || args.contains("MATHPATH_UI_TESTING=1") {
+            return
+        }
+        scheduleDefaultReminder()
     }
     
     private func seedCurriculum() {
