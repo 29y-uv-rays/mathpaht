@@ -452,8 +452,7 @@
 			SDKROOT = iphoneos;
 			SWIFT_VERSION = 5.0;
 			TARGETED_DEVICE_FAMILY = "1,2";
-			TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MathPath.app/MathPath";
-			BUNDLE_LOADER = "$(TEST_HOST)";
+
 			};
 			name = Debug;
 		};
@@ -472,8 +471,7 @@
 			SDKROOT = iphoneos;
 			SWIFT_VERSION = 5.0;
 			TARGETED_DEVICE_FAMILY = "1,2";
-			TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MathPath.app/MathPath";
-			BUNDLE_LOADER = "$(TEST_HOST)";
+
 			};
 			name = Release;
 		};

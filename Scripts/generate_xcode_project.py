@@ -655,7 +655,11 @@ class XcodeProject:
             ld_runpath = (
                 "\"$(inherited) @executable_path/Frameworks @loader_path/Frameworks\""
             )
-            settings = (
+            # UI test targets use the XCTRunner host (com.apple.product-type.bundle.ui-testing).
+            # They must NOT set TEST_HOST/BUNDLE_LOADER, or xcodebuild rejects the scheme
+            # with: "Invalid configuration: <UI-test> sets both USES_XCTRUNNER and either
+            # TEST_HOST or RUNTIME_TEST_HOST".
+            base_test_settings = (
                 "ALWAYS_SEARCH_USER_PATHS = NO;\n"
                 "\t\t\tCODE_SIGN_STYLE = Automatic;\n"
                 "\t\t\tCURRENT_PROJECT_VERSION = 1;\n"
@@ -668,9 +672,15 @@ class XcodeProject:
                 "\t\t\tSDKROOT = iphoneos;\n"
                 "\t\t\tSWIFT_VERSION = 5.0;\n"
                 "\t\t\tTARGETED_DEVICE_FAMILY = \"1,2\";\n"
-                f"\t\t\tTEST_HOST = \"$(BUILT_PRODUCTS_DIR)/MathPath.app/MathPath\";\n"
-                f"\t\t\tBUNDLE_LOADER = \"$(TEST_HOST)\";"
             )
+            if TARGETS[target_name]["product_type"] == "com.apple.product-type.bundle.ui-testing":
+                settings = base_test_settings
+            else:
+                settings = (
+                    base_test_settings
+                    + "\t\t\tTEST_HOST = \"$(BUILT_PRODUCTS_DIR)/MathPath.app/MathPath\";\n"
+                    + "\t\t\tBUNDLE_LOADER = \"$(TEST_HOST)\";"
+                )
         return (
             f"\t\t{uuid} /* {name} */ = {{\n"
             f"\t\t\tisa = XCBuildConfiguration;\n"
