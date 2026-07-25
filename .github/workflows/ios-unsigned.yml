@@ -100,11 +100,21 @@ jobs:
           file "$IPA_ABS"
           /usr/bin/unzip -l "$IPA_ABS" | head -20
 
+      - name: Generate version suffix
+        id: rand
+        run: |
+          # 5 lowercase hex chars drawn from /dev/urandom — gives every
+          # CI run a unique artifact name (e.g. MathPath-Unsigned-3a91f)
+          # without adding any external actions or secrets. Is independent
+          # of the commit SHA so re-runs of the same commit also get a
+          # fresh name.
+          echo "suffix=$(head -c 3 /dev/urandom | xxd -p -c 100)" >> "$GITHUB_OUTPUT"
+
       - name: Upload unsigned IPA
         if: success() || failure()
         uses: actions/upload-artifact@v4
         with:
-          name: MathPath-Unsigned-ipa
+          name: MathPath-Unsigned-${{ steps.rand.outputs.suffix }}
           path: build/MathPath-Unsigned.ipa
           if-no-files-found: error
           retention-days: 14
