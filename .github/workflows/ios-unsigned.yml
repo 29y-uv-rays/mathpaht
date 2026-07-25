@@ -44,7 +44,8 @@ jobs:
 
       - name: Archive app (Release, generic iOS, signing disabled)
         run: |
-          set -o pipefail
+          set -euo pipefail
+          mkdir -p build
           xcodebuild archive \
             -project "$PROJECT" \
             -scheme "$SCHEME" \
@@ -58,7 +59,7 @@ jobs:
             CODE_SIGN_STYLE=Manual \
             IPHONEOS_DEPLOYMENT_TARGET="$MIN_IOS" \
             ONLY_ACTIVE_ARCH=NO \
-            | tee build/archive.log
+            2>&1 | tee build/archive.log
 
       - name: Package unsigned .ipa (Payload/MathPath.app)
         run: |
