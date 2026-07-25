@@ -51,10 +51,11 @@ private struct MathWebRepresentable: UIViewRepresentable {
 
     func makeUIView(context: Context) -> WKWebView {
         let cfg = WKWebViewConfiguration()
-        // Bumping the process pool keeps WKWebView's compiled JS state in
-        // a single OS process; it shaves a few hundred ms off the first
-        // MathJax parse on repeated chat messages.
-        cfg.processPool = SharedProcessPool.shared
+        // WKProcessPool shared instances were a perf trick in iOS ≤ 14;
+        // Apple deprecated them in iOS 15 ("using multiple instances of
+        // WKProcessPool no longer has any effect") so we just use the
+        // default config and rely on the JS file / ProcessPool already
+        // in place.
         let prefs = WKWebpagePreferences()
         prefs.allowsContentJavaScript = true
         cfg.defaultWebpagePreferences = prefs
