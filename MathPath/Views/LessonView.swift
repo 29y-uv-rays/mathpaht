@@ -32,6 +32,10 @@ struct LessonView: View {
         .onChange(of: viewModel.lessonFinished) { _, finished in
             if finished { showSummary = true }
         }
+        .sheet(isPresented: $viewModel.showAPIKeySheet) {
+            SettingsView()
+                .presentationDetents([.large])
+        }
         .fullScreenCover(isPresented: $showSummary) {
             LessonSummaryView(
                 subtopic: viewModel.subtopic,

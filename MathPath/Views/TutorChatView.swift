@@ -12,8 +12,35 @@ struct TutorChatView: View {
         VStack(spacing: 0) {
             chatList
             inputBar
+            if let err = viewModel.errorMessage {
+                apiKeyBanner(message: err)
+            }
         }
         .navigationTitle("Tutor")
+        .sheet(isPresented: $viewModel.showAPIKeySheet) {
+            SettingsView()
+                .presentationDetents([.large])
+        }
+    }
+
+    @ViewBuilder
+    private func apiKeyBanner(message: String) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "key.fill")
+                .foregroundStyle(.orange)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(message)
+                    .font(.footnote)
+                    .foregroundStyle(.primary)
+                Button("Open Settings") {
+                    viewModel.showAPIKeySheet = true
+                }
+                .font(.footnote.bold())
+            }
+            Spacer(minLength: 0)
+        }
+        .padding()
+        .background(Color.orange.opacity(0.12))
     }
     
     private var chatList: some View {

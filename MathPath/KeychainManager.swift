@@ -46,13 +46,20 @@ struct KeychainManager {
             kSecReturnData as String: true,
             kSecMatchLimit as String: kSecMatchLimitOne
         ]
-        
+
         var result: AnyObject?
         let status = SecItemCopyMatching(query as CFDictionary, &result)
         guard status == errSecSuccess, let data = result as? Data, let key = String(data: data, encoding: .utf8) else {
             return nil
         }
         return key
+    }
+
+    /// Returns true if a non-empty API key is stored in the Keychain.
+    /// Does not expose the secret. Use this for UI status only.
+    static func hasKey() -> Bool {
+        guard let stored = getKey() else { return false }
+        return !stored.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
     
     static func deleteKey() throws {

@@ -10,7 +10,8 @@ class TutorViewModel: ObservableObject {
     @Published var inputText: String = ""
     @Published var isLoading: Bool = false
     @Published var errorMessage: String?
-    
+    @Published var showAPIKeySheet: Bool = false
+
     var currentSubtopic: Subtopic?
     
     init(context: ModelContext, subtopic: Subtopic? = nil) {
@@ -55,10 +56,18 @@ class TutorViewModel: ObservableObject {
             modelContext.insert(assistantMessage)
             messages.append(assistantMessage)
             try? modelContext.save()
+        } catch let error as NIMError {
+            switch error {
+            case .noAPIKey:
+                errorMessage = "The AI tutor needs your NVIDIA NIM API key. Tap “Open Settings” to add one."
+                showAPIKeySheet = true
+            case .malformedJSON, .decodingError, .apiError, .invalidResponse, .invalidURL, .networkError, .maxRetriesReached:
+                errorMessage = "Tutor is unavailable. Check your network or API key."
+            }
         } catch {
-            errorMessage = "Tutor is unavailable. Check your API key or network."
+            errorMessage = "Tutor is unavailable. Check your network."
         }
-        
+
         isLoading = false
     }
     

@@ -23,6 +23,7 @@ class LessonViewModel: ObservableObject {
     @Published var startedAt: Date = Date()
     @Published var answerLog: [AnswerLog] = []
     @Published var heartsEnabled: Bool = true
+    @Published var showAPIKeySheet: Bool = false
     
     init(context: ModelContext, subtopic: Subtopic) {
         self.modelContext = context
@@ -71,7 +72,7 @@ class LessonViewModel: ObservableObject {
             if !result.correct && heartsEnabled && hearts > 0 {
                 hearts -= 1
             }
-            
+
             let log = AnswerLog(
                 id: UUID().uuidString,
                 attemptID: "",
@@ -82,12 +83,30 @@ class LessonViewModel: ObservableObject {
             )
             answerLog.append(log)
             questionEngine.consumeQuestion(question)
+        } catch let error as NIMError {
+            handleAIError(error)
         } catch {
             feedback[currentIndex] = "Unable to mark answer right now. Please try again."
             correctness[currentIndex] = false
         }
-        
+
         isEvaluating = false
+    }
+
+    /// Map an NIM-specific error to the appropriate UX state. Never echoes
+    /// the secret; surfaces the configure-key CTA on `noAPIKey`.
+    private func handleAIError(_ error: NIMError) {
+        switch error {
+        case .noAPIKey:
+            feedback[currentIndex] = "Free-response marking needs your NVIDIA NIM API key. Tap “Open Settings” below to add one."
+            correctness[currentIndex] = false
+            errorMessage = "Add your NVIDIA NIM API key in Settings to enable AI marking."
+            showAPIKeySheet = true
+        case .malformedJSON, .decodingError, .apiError, .invalidResponse, .invalidURL, .networkError, .maxRetriesReached:
+            feedback[currentIndex] = "Unable to mark answer right now. Please try again."
+            correctness[currentIndex] = false
+            errorMessage = "AI marking failed. Check your network or API key, then retry."
+        }
     }
     
     func nextQuestion() {
