@@ -312,13 +312,27 @@ class XcodeProject:
             f"\t\t}};"
         )
 
+        main_group_children: List[str] = [
+            f"\t\t\t\t{group_uuids['MathPath']} /* MathPath */,",
+        ]
+        # Test target groups must be direct children of the main group, otherwise
+        # Xcode cannot resolve the test groups' sourceTree="<group>" against a
+        # missing parent and falls back to the project root. That fails test-source
+        # file resolution with: "Build input file cannot be found: '<file>.swift'
+        # in target '<TestTarget>' from project '<Project>'".
+        for target_name in ("MathPathTests", "MathPathUITests"):
+            main_group_children.append(
+                f"\t\t\t\t{group_uuids[target_name]} /* {target_name} */,"
+            )
+        main_group_children.append(
+            f"\t\t\t\t{self.products_group_uuid} /* Products */,"
+        )
         main_group = (
             f"\t\t{self.main_group_uuid} = {{\n"
             f"\t\t\tisa = PBXGroup;\n"
             f"\t\t\tchildren = (\n"
-            f"\t\t\t\t{group_uuids['MathPath']} /* MathPath */,\n"
-            f"\t\t\t\t{self.products_group_uuid} /* Products */,\n"
-            f"\t\t\t);\n"
+            + "\n".join(main_group_children)
+            + "\n\t\t\t);\n"
             f"\t\t\tsourceTree = \"<group>\";\n"
             f"\t\t}};"
         )

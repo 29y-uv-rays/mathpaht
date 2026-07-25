@@ -94,6 +94,8 @@
 			isa = PBXGroup;
 			children = (
 				E6A51854C520C867DA59B4B4 /* MathPath */,
+				385581ED7A54C9899324C87E /* MathPathTests */,
+				9C00CF13634370EC2899D404 /* MathPathUITests */,
 				880304A6114A89B45D577F53 /* Products */,
 			);
 			sourceTree = "<group>";
