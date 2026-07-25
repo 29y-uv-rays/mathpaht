@@ -88,12 +88,6 @@ private struct MathWebRepresentable: UIViewRepresentable {
     }
 }
 
-/// Shared WKProcessPool so multiple MathWebView instances reuse the
-/// compiled MathJax runtime instead of re-parsing from cold every time.
-private final class SharedProcessPool: NSObject, WKProcessPool {
-    static let shared = SharedProcessPool()
-}
-
 // MARK: - HTML template (public for testability)
 
 public extension MathWebView {
