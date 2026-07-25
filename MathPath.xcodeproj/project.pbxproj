@@ -454,7 +454,7 @@
 			SDKROOT = iphoneos;
 			SWIFT_VERSION = 5.0;
 			TARGETED_DEVICE_FAMILY = "1,2";
-
+			TEST_TARGET_NAME = MathPath;
 			};
 			name = Debug;
 		};
@@ -473,7 +473,7 @@
 			SDKROOT = iphoneos;
 			SWIFT_VERSION = 5.0;
 			TARGETED_DEVICE_FAMILY = "1,2";
-
+			TEST_TARGET_NAME = MathPath;
 			};
 			name = Release;
 		};

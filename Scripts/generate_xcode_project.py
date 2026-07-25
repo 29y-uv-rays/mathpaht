@@ -688,7 +688,15 @@ class XcodeProject:
                 "\t\t\tTARGETED_DEVICE_FAMILY = \"1,2\";\n"
             )
             if TARGETS[target_name]["product_type"] == "com.apple.product-type.bundle.ui-testing":
-                settings = base_test_settings
+                # Xcode 15+ requires UI test bundles to declare which host app
+                # XCTRunner should install; TEST_TARGET_NAME points at the
+                # app target name. Setting TEST_HOST/BUNDLE_LOADER is rejected
+                # with "sets both USES_XCTRUNNER and either TEST_HOST or
+                # RUNTIME_TEST_HOST".
+                settings = (
+                    base_test_settings
+                    + "\t\t\tTEST_TARGET_NAME = MathPath;"
+                )
             else:
                 settings = (
                     base_test_settings
