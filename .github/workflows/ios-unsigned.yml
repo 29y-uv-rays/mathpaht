@@ -108,7 +108,7 @@ jobs:
           # without adding any external actions or secrets. Is independent
           # of the commit SHA so re-runs of the same commit also get a
           # fresh name.
-          echo "suffix=$(head -c 3 /dev/urandom | xxd -p -c 100)" >> "$GITHUB_OUTPUT"
+          echo "suffix=$(head -c 3 /dev/urandom | xxd -p -c 100 | cut -c1-5)" >> "$GITHUB_OUTPUT"
 
       - name: Upload unsigned IPA
         if: success() || failure()
