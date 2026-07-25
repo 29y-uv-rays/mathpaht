@@ -22,7 +22,7 @@ class TutorViewModel: ObservableObject {
     
     func loadMessages() {
         do {
-            let descriptor = FetchDescriptor<ChatMessage>(sort: [SortDescriptor(\.timestamp)])
+            let descriptor = FetchDescriptor<ChatMessage>(sortBy: [SortDescriptor(\.timestamp)])
             messages = try modelContext.fetch(descriptor)
         } catch {
             messages = []

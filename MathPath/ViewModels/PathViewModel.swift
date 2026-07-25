@@ -19,10 +19,10 @@ class PathViewModel: ObservableObject {
     
     func loadData() {
         do {
-            let topicDescriptor = FetchDescriptor<Topic>(sort: [SortDescriptor(\.order)])
+            let topicDescriptor = FetchDescriptor<Topic>(sortBy: [SortDescriptor(\.order)])
             topics = try modelContext.fetch(topicDescriptor)
             
-            let subtopicDescriptor = FetchDescriptor<Subtopic>(sort: [SortDescriptor(\.id)])
+            let subtopicDescriptor = FetchDescriptor<Subtopic>(sortBy: [SortDescriptor(\.id)])
             subtopics = try modelContext.fetch(subtopicDescriptor)
             
             let masteryDescriptor = FetchDescriptor<Mastery>()
