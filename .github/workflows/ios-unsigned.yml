@@ -1,0 +1,110 @@
+name: Build Unsigned iOS IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-unsigned-ipa:
+    name: Build unsigned MathPath.ipa (sideload-ready)
+    runs-on: macos-15
+
+    env:
+      PROJECT: MathPath.xcodeproj
+      SCHEME: MathPath
+      DERIVED_DATA: build
+      ARCHIVE_PATH: build/MathPath.xcarchive
+      EXPORT_DIR: build/ipa-payload
+      IPA_PATH: build/MathPath-Unsigned.ipa
+      MIN_IOS: "18.0"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select latest stable Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Show toolchain versions
+        run: |
+          xcodebuild -version
+          echo "iOS SDK: $(xcrun --sdk iphoneos --show-sdk-version)"
+          echo "Deployment target override: ${MIN_IOS}"
+          sw_vers
+
+      - name: Validate Xcode project metadata
+        run: |
+          xcodebuild -project "$PROJECT" -list
+
+      - name: Archive app (Release, generic iOS, signing disabled)
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$DERIVED_DATA" \
+            -archivePath "$ARCHIVE_PATH" \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_STYLE=Manual \
+            IPHONEOS_DEPLOYMENT_TARGET="$MIN_IOS" \
+            ONLY_ACTIVE_ARCH=NO \
+            | tee build/archive.log
+
+      - name: Package unsigned .ipa (Payload/MathPath.app)
+        run: |
+          set -euo pipefail
+          APP_SRC="$ARCHIVE_PATH/Products/Applications/MathPath.app"
+          if [ ! -d "$APP_SRC" ]; then
+            echo "::error::Expected app bundle not found: $APP_SRC"
+            echo "Archive Products/Applications:"
+            ls -la "$ARCHIVE_PATH/Products/Applications" 2>/dev/null || true
+            exit 1
+          fi
+
+          rm -rf "$EXPORT_DIR"
+          mkdir -p "$EXPORT_DIR/Payload"
+          cp -R "$APP_SRC" "$EXPORT_DIR/Payload/MathPath.app"
+
+          # Strip any partial code-signature artifacts so AltStore/SideStore/
+          # Sideloadly can re-sign the bundle locally with a personal cert.
+          rm -rf "$EXPORT_DIR/Payload/MathPath.app/_CodeSignature" || true
+          rm -f  "$EXPORT_DIR/Payload/MathPath.app/embedded.mobileprovision" || true
+
+          # Build the canonical .ipa (Payload/<App>.app) with ditto.
+          # Use --keepParent so the directory named "Payload" is preserved as
+          # the top-level entry of the archive, which is what iOS expects.
+          cd "$EXPORT_DIR"
+          /usr/bin/ditto -c -k --keepParent Payload "$IPA_PATH"
+
+          echo "---"
+          ls -la "$EXPORT_DIR"
+          file "$IPA_PATH"
+          /usr/bin/unzip -l "$IPA_PATH" | head -20
+
+      - name: Upload unsigned IPA
+        if: success() || failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MathPath-Unsigned-ipa
+          path: build/MathPath-Unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload archive log
+        if: success() || failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: archive-log
+          path: build/archive.log
+          if-no-files-found: ignore
+          retention-days: 7
