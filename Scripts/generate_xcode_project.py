@@ -73,7 +73,7 @@ def discover_files(target_dir: str) -> List[Tuple[str, str, str]]:
 def discover_resources(target_dir: str) -> List[Tuple[str, str, str, str]]:
     """
     Return resources for the app target as (rel_path, group_path, file_name, type).
-    Type is one of: json, asset_catalog.
+    Type is one of: json, asset_catalog, javascript.
     """
     resources: List[Tuple[str, str, str, str]] = []
     base = Path(target_dir)
@@ -93,6 +93,17 @@ def discover_resources(target_dir: str) -> List[Tuple[str, str, str, str]]:
             continue
         group = path.parent.as_posix()
         resources.append((rel, group, path.name, "json"))
+
+    # JavaScript resources (e.g. bundled MathJax). Same generation path as
+    # JSON resources so the bundle resource phase copies them as-is at
+    # build time. Xcode treats them as sourcecode.javascript for tooling
+    # but does not parse their content.
+    for path in sorted(base.rglob("*.js")):
+        rel = path.as_posix()
+        if ".xcassets" in rel:
+            continue
+        group = path.parent.as_posix()
+        resources.append((rel, group, path.name, "javascript"))
 
     return resources
 
@@ -158,6 +169,8 @@ class XcodeProject:
         for rel, group, name, rtype in app_resources:
             if rtype == "asset_catalog":
                 resource_refs[rel] = (self._uuid("fileRef", rel), "folder.assetcatalog", name, group)
+            elif rtype == "javascript":
+                resource_refs[rel] = (self._uuid("fileRef", rel), "sourcecode.javascript", name, group)
             else:
                 resource_refs[rel] = (self._uuid("fileRef", rel), "text.json", name, group)
 

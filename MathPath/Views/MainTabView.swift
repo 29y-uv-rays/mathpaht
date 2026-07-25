@@ -13,7 +13,7 @@ struct MainTabView: View {
                 }
                 .tag(0)
             
-            TutorChatView(context: modelContext)
+            TutorChatView(context: modelContext, selectedTab: $selectedTab)
                 .tabItem {
                     Label("Tutor", systemImage: "bubble.left.and.bubble.right.fill")
                 }

@@ -23,15 +23,18 @@
 		61E443B73CE78FD89EAD526A /* LessonSummaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E48AA071C5E2C0D4EE1F2100; };
 		60216C31BD0ABE7CE1AF0049 /* LessonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33CD87EF1E5699372FCD1E00; };
 		AA621B226FE4C75EDA584313 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E43EC1FA1C4D846947EAEDB; };
+		570B6F5C7F35A7452E91923F /* MathWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC023B6599502EE01D4F2381; };
 		29538B69E3F1E312D10C8DEF /* PathView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42CCFB9F12B18157DD6CE6E0; };
 		4032EDA54FF69E2E25784D5F /* ProfileStatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3BBD9B7B8BD0447BE1B5CF9; };
 		AFF0AE514385859D541F2ABD /* QuestionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4DE303636B81DC6A32605EE; };
 		E9256A19248C8CE3360AEBE8 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F46C137C6AB68BB96B7BA9B0; };
 		8D926D37CD9EF7F916AA093B /* TutorChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2953D8788C13F6759045D9A; };
 		455C86D4AC571C222E1115EC /* MathPathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A367FD5C15B3698776D6B45; };
+		D30BDF26D1976F9DB154210D /* MathWebViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8923D45D345D22B9B13E9CA3; };
 		43A7EC8CCB95C117651244DD /* MathPathUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 440C21F1E2AF087D71481559; };
 		0549215F752CB2A44DECC0C1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C049C4BD5CCFA7B5321C6DF7; };
 		6754FD5945A84B7249186344 /* curriculum.json in Resources */ = {isa = PBXBuildFile; fileRef = 156D9922E93FB146CB94C041; };
+		916210D8C2AF68682ECD89B5 /* mathjax-chtml.js in Resources */ = {isa = PBXBuildFile; fileRef = A63D5A1B2D99A569528F4AB6; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -51,15 +54,18 @@
 		E48AA071C5E2C0D4EE1F2100 /* LessonSummaryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LessonSummaryView.swift"; sourceTree = "<group>"; };
 		33CD87EF1E5699372FCD1E00 /* LessonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LessonView.swift"; sourceTree = "<group>"; };
 		2E43EC1FA1C4D846947EAEDB /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MainTabView.swift"; sourceTree = "<group>"; };
+		FC023B6599502EE01D4F2381 /* MathWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MathWebView.swift"; sourceTree = "<group>"; };
 		42CCFB9F12B18157DD6CE6E0 /* PathView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PathView.swift"; sourceTree = "<group>"; };
 		F3BBD9B7B8BD0447BE1B5CF9 /* ProfileStatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ProfileStatsView.swift"; sourceTree = "<group>"; };
 		B4DE303636B81DC6A32605EE /* QuestionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "QuestionView.swift"; sourceTree = "<group>"; };
 		F46C137C6AB68BB96B7BA9B0 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsView.swift"; sourceTree = "<group>"; };
 		A2953D8788C13F6759045D9A /* TutorChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TutorChatView.swift"; sourceTree = "<group>"; };
 		5A367FD5C15B3698776D6B45 /* MathPathTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MathPathTests.swift"; sourceTree = "<group>"; };
+		8923D45D345D22B9B13E9CA3 /* MathWebViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MathWebViewTests.swift"; sourceTree = "<group>"; };
 		440C21F1E2AF087D71481559 /* MathPathUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MathPathUITests.swift"; sourceTree = "<group>"; };
 		C049C4BD5CCFA7B5321C6DF7 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets.xcassets"; sourceTree = "<group>"; };
 		156D9922E93FB146CB94C041 /* curriculum.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "curriculum.json"; sourceTree = "<group>"; };
+		A63D5A1B2D99A569528F4AB6 /* mathjax-chtml.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "mathjax-chtml.js"; sourceTree = "<group>"; };
 		5ABCA7314E86529695332831 /* MathPath.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MathPath.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B6293130920336AF3718557E /* MathPathTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.bundle; includeInIndex = 0; path = MathPathTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		300FD34E19831F228E67BFE1 /* MathPathUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.bundle; includeInIndex = 0; path = MathPathUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -125,6 +131,7 @@
 			isa = PBXGroup;
 			children = (
 				156D9922E93FB146CB94C041 /* curriculum.json */,
+				A63D5A1B2D99A569528F4AB6 /* mathjax-chtml.js */,
 			);
 			name = Resources;
 			path = Resources;
@@ -157,6 +164,7 @@
 				E48AA071C5E2C0D4EE1F2100 /* LessonSummaryView.swift */,
 				33CD87EF1E5699372FCD1E00 /* LessonView.swift */,
 				2E43EC1FA1C4D846947EAEDB /* MainTabView.swift */,
+				FC023B6599502EE01D4F2381 /* MathWebView.swift */,
 				42CCFB9F12B18157DD6CE6E0 /* PathView.swift */,
 				F3BBD9B7B8BD0447BE1B5CF9 /* ProfileStatsView.swift */,
 				B4DE303636B81DC6A32605EE /* QuestionView.swift */,
@@ -171,6 +179,7 @@
 			isa = PBXGroup;
 			children = (
 				5A367FD5C15B3698776D6B45 /* MathPathTests.swift */,
+				8923D45D345D22B9B13E9CA3 /* MathWebViewTests.swift */,
 			);
 			name = MathPathTests;
 			path = MathPathTests;
@@ -291,6 +300,7 @@
 			files = (
 				0549215F752CB2A44DECC0C1 /* Assets.xcassets in Resources */,
 				6754FD5945A84B7249186344 /* curriculum.json in Resources */,
+				916210D8C2AF68682ECD89B5 /* mathjax-chtml.js in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -317,6 +327,7 @@
 				61E443B73CE78FD89EAD526A /* LessonSummaryView.swift in Sources */,
 				60216C31BD0ABE7CE1AF0049 /* LessonView.swift in Sources */,
 				AA621B226FE4C75EDA584313 /* MainTabView.swift in Sources */,
+				570B6F5C7F35A7452E91923F /* MathWebView.swift in Sources */,
 				29538B69E3F1E312D10C8DEF /* PathView.swift in Sources */,
 				4032EDA54FF69E2E25784D5F /* ProfileStatsView.swift in Sources */,
 				AFF0AE514385859D541F2ABD /* QuestionView.swift in Sources */,
@@ -330,6 +341,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				455C86D4AC571C222E1115EC /* MathPathTests.swift in Sources */,
+				D30BDF26D1976F9DB154210D /* MathWebViewTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
