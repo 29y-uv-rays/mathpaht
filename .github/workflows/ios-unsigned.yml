@@ -45,52 +45,60 @@ jobs:
       - name: Archive app (Release, generic iOS, signing disabled)
         run: |
           set -euo pipefail
-          mkdir -p build
+          mkdir -p "${GITHUB_WORKSPACE}/build"
           xcodebuild archive \
-            -project "$PROJECT" \
+            -project "${GITHUB_WORKSPACE}/${PROJECT}" \
             -scheme "$SCHEME" \
             -configuration Release \
             -destination 'generic/platform=iOS' \
-            -derivedDataPath "$DERIVED_DATA" \
-            -archivePath "$ARCHIVE_PATH" \
+            -derivedDataPath "${GITHUB_WORKSPACE}/${DERIVED_DATA}" \
+            -archivePath "${GITHUB_WORKSPACE}/${ARCHIVE_PATH}" \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGN_STYLE=Manual \
+            SKIP_INSTALL=NO \
+            INSTALL_PATH=/Applications \
             IPHONEOS_DEPLOYMENT_TARGET="$MIN_IOS" \
             ONLY_ACTIVE_ARCH=NO \
-            2>&1 | tee build/archive.log
+            2>&1 | tee "${GITHUB_WORKSPACE}/build/archive.log"
 
       - name: Package unsigned .ipa (Payload/MathPath.app)
         run: |
           set -euo pipefail
-          APP_SRC="$ARCHIVE_PATH/Products/Applications/MathPath.app"
+          APP_SRC="${GITHUB_WORKSPACE}/${ARCHIVE_PATH}/Products/Applications/MathPath.app"
           if [ ! -d "$APP_SRC" ]; then
-            echo "::error::Expected app bundle not found: $APP_SRC"
-            echo "Archive Products/Applications:"
-            ls -la "$ARCHIVE_PATH/Products/Applications" 2>/dev/null || true
+            echo "::error::Expected app bundle not found: ($APP_SRC)"
+            echo "Archive root contents:"
+            ls -la "${GITHUB_WORKSPACE}/${ARCHIVE_PATH}/Products" 2>/dev/null || true
             exit 1
           fi
 
-          rm -rf "$EXPORT_DIR"
-          mkdir -p "$EXPORT_DIR/Payload"
-          cp -R "$APP_SRC" "$EXPORT_DIR/Payload/MathPath.app"
+          EXPORT_ABS="${GITHUB_WORKSPACE}/${EXPORT_DIR}"
+          IPA_ABS="${GITHUB_WORKSPACE}/${IPA_PATH}"
+
+          rm -rf "$EXPORT_ABS"
+          mkdir -p "$EXPORT_ABS/Payload"
+          cp -R "$APP_SRC" "$EXPORT_ABS/Payload/MathPath.app"
 
           # Strip any partial code-signature artifacts so AltStore/SideStore/
           # Sideloadly can re-sign the bundle locally with a personal cert.
-          rm -rf "$EXPORT_DIR/Payload/MathPath.app/_CodeSignature" || true
-          rm -f  "$EXPORT_DIR/Payload/MathPath.app/embedded.mobileprovision" || true
+          rm -rf "$EXPORT_ABS/Payload/MathPath.app/_CodeSignature" || true
+          rm -f  "$EXPORT_ABS/Payload/MathPath.app/embedded.mobileprovision" || true
 
           # Build the canonical .ipa (Payload/<App>.app) with ditto.
           # Use --keepParent so the directory named "Payload" is preserved as
           # the top-level entry of the archive, which is what iOS expects.
-          cd "$EXPORT_DIR"
-          /usr/bin/ditto -c -k --keepParent Payload "$IPA_PATH"
+          # Run from the workspace root so ditto sees the literal "Payload"
+          # source under the Exports dir, producing a verifiable IPA path.
+          cd "$EXPORT_ABS"
+          /usr/bin/ditto -c -k --keepParent Payload "$IPA_ABS"
 
+          cd "${GITHUB_WORKSPACE}"
           echo "---"
-          ls -la "$EXPORT_DIR"
-          file "$IPA_PATH"
-          /usr/bin/unzip -l "$IPA_PATH" | head -20
+          ls -la "$EXPORT_ABS"
+          file "$IPA_ABS"
+          /usr/bin/unzip -l "$IPA_ABS" | head -20
 
       - name: Upload unsigned IPA
         if: success() || failure()
