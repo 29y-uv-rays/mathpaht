@@ -259,7 +259,7 @@ class XcodeProject:
             if parent in group_uuids and parent != group:
                 child_uuid = group_uuids[group]
                 group_children.setdefault(parent, []).append(
-                    f"\t\t\t\t{child_uuid} /* {Path(group).name} *,"
+                    f"\t\t\t\t{child_uuid} /* {Path(group).name} */,"
                 )
 
         group_sections: List[str] = []

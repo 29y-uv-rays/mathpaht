@@ -110,10 +110,10 @@
 				7D6960B822A8F13C1DC7B727 /* ProgressionManager.swift */,
 				867AE791F690DD4B0333A535 /* QuestionEngine.swift */,
 				C049C4BD5CCFA7B5321C6DF7 /* Assets.xcassets */,
-				4B00858D2D89B66575FBDA10 /* Resources *,
-				0703F949905EC19D95942A29 /* Utilities *,
-				B26F50A98A4F73093D1D65D2 /* ViewModels *,
-				791DE3035BA7E352262856F6 /* Views *,
+				4B00858D2D89B66575FBDA10 /* Resources */,
+				0703F949905EC19D95942A29 /* Utilities */,
+				B26F50A98A4F73093D1D65D2 /* ViewModels */,
+				791DE3035BA7E352262856F6 /* Views */,
 			);
 			name = MathPath;
 			path = MathPath;

@@ -8,16 +8,25 @@ enum NotificationManagerError: Error {
 @MainActor
 class NotificationManager: ObservableObject {
     static let shared = NotificationManager()
+    private static let uiTestDisableNotificationsArg = "UITEST_DISABLE_NOTIFICATIONS"
     
     private init() {
         requestAuthorization()
     }
     
+    private var isDisabledForUITests: Bool {
+        let processInfo = ProcessInfo.processInfo
+        return processInfo.arguments.contains(Self.uiTestDisableNotificationsArg)
+            || processInfo.environment[Self.uiTestDisableNotificationsArg] == "1"
+    }
+    
     func requestAuthorization() {
+        guard !isDisabledForUITests else { return }
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in }
     }
     
     func scheduleStreakReminder(hour: Int, minute: Int) {
+        guard !isDisabledForUITests else { return }
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["streak_reminder"])
         
         var dateComponents = DateComponents()

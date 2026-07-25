@@ -20,7 +20,7 @@ jobs:
 
       - name: Select Xcode 15
         run: |
-          # Try common Xcode 15 locations; fall back to whichever Xcode is newest.
+          # Try common Xcode 15 locations; otherwise use default selected Xcode.
           for xcode in /Applications/Xcode_15.4.app /Applications/Xcode_15.3.app /Applications/Xcode_15.2.app /Applications/Xcode_15.1.app /Applications/Xcode_15.0.1.app /Applications/Xcode_15.0.app; do
             if [ -d "$xcode" ]; then
               sudo xcode-select --switch "$xcode/Contents/Developer"
@@ -30,6 +30,11 @@ jobs:
           echo "Selected Xcode:"
           xcode-select -p
           xcodebuild -version
+          XCODE_MAJOR=$(xcodebuild -version | awk '/Xcode/ {split($2,a,\".\"); print a[1]}')
+          if [ -z "$XCODE_MAJOR" ] || [ "$XCODE_MAJOR" -lt 15 ]; then
+            echo "Incompatible Xcode selected; Xcode 15+ is required." >&2
+            exit 1
+          fi
 
       - name: Validate Xcode project metadata
         run: |
@@ -41,28 +46,45 @@ jobs:
         run: |
           DEST=$(python3 - <<'PY'
           import json, subprocess, re, sys
+
+          def parse_ios_version(runtime: str):
+              if 'iOS-' in runtime:
+                  version = runtime.split('iOS-')[-1]
+                  version = version.replace('-', '.').replace('_', '.')
+                  if re.match(r'^\d+(\.\d+)*$', version):
+                      return version
+              m = re.search(r'iOS[-\s]([\d\._-]+)', runtime)
+              if m:
+                  return m.group(1).replace('-', '.').replace('_', '.')
+              return None
+
           try:
               out = subprocess.check_output(['xcrun', 'simctl', 'list', 'devices', 'available', '-j'], text=True)
               data = json.loads(out)
               candidates = []
-              os_version_re = re.compile(r'iOS[-\s]([\d\.]+)')
               for runtime, devices in data.get('devices', {}).items():
                   if 'iOS' not in runtime:
                       continue
-                  m = os_version_re.search(runtime)
-                  if not m:
+                  os_version = parse_ios_version(runtime)
+                  if not os_version:
                       continue
-                  os_version = m.group(1)
                   for d in devices:
-                      if d.get('availability') == '(available)' and d.get('isAvailable'):
-                          candidates.append((os_version, d.get('name', ''), runtime))
+                      availability = str(d.get('availability', '')).lower()
+                      is_available = d.get('isAvailable')
+                      if is_available is False:
+                          continue
+                      if availability and 'unavailable' in availability:
+                          continue
+                      name = d.get('name', '')
+                      if name:
+                          candidates.append((os_version, name, runtime))
               # Prefer iPhone 15 on iOS 17.x
               for os_version, name, _ in candidates:
-                  if 'iPhone 15' in name and os_version.startswith('17.'):
+                  if 'iPhone 15' in name and (os_version == '17' or os_version.startswith('17.')):
                       print(f"platform=iOS Simulator,name={name},OS={os_version}")
                       sys.exit(0)
               for os_version, name, _ in candidates:
-                  if 'iPhone' in name and os_version.startswith('17.'):
+                  if 'iPhone' in name and (os_version == '17' or os_version.startswith('17.')):
                       print(f"platform=iOS Simulator,name={name},OS={os_version}")
                       sys.exit(0)
               # Fall back to any iPhone on any iOS

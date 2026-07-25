@@ -98,7 +98,8 @@ actor NIMClient {
         var req = URLRequest(url: baseURL)
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
+        let authHeader = "Bearer \(key)"
+        req.setValue(authHeader, forHTTPHeaderField: "Authorization")
         req.timeoutInterval = 30
         
         let body = requestBody(messages: messages)
