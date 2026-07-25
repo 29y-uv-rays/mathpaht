@@ -57,12 +57,12 @@ struct CurriculumLoader {
         context.insert(streak)
         
         let defaultBadges = [
-            Badge(id: "first_lesson", name: "First Steps", description: "Complete your first lesson", iconName: "star.fill"),
-            Badge(id: "three_day_streak", name: "On Fire", description: "Reach a 3-day streak", iconName: "flame.fill"),
-            Badge(id: "week_streak", name: "Week Strong", description: "Reach a 7-day streak", iconName: "calendar.badge.clock"),
-            Badge(id: "surds_master", name: "Surds Master", description: "Master a Surds subtopic", iconName: "square.root"),
-            Badge(id: "trig_master", name: "Trig Master", description: "Master a Trigonometry subtopic", iconName: "function"),
-            Badge(id: "hundred_xp", name: "Century", description: "Earn 100 XP", iconName: "100.circle.fill")
+            Badge(id: "first_lesson", name: "First Steps", details: "Complete your first lesson", iconName: "star.fill"),
+            Badge(id: "three_day_streak", name: "On Fire", details: "Reach a 3-day streak", iconName: "flame.fill"),
+            Badge(id: "week_streak", name: "Week Strong", details: "Reach a 7-day streak", iconName: "calendar.badge.clock"),
+            Badge(id: "surds_master", name: "Surds Master", details: "Master a Surds subtopic", iconName: "square.root"),
+            Badge(id: "trig_master", name: "Trig Master", details: "Master a Trigonometry subtopic", iconName: "function"),
+            Badge(id: "hundred_xp", name: "Century", details: "Earn 100 XP", iconName: "100.circle.fill")
         ]
         for badge in defaultBadges {
             context.insert(badge)

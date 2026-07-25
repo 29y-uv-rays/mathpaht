@@ -236,14 +236,15 @@ final class UserProfile {
 final class Badge {
     @Attribute(.unique) var id: String
     var name: String
-    var description: String
+    var details: String
     var earnedAt: Date?
     var iconName: String
-    
-    init(id: String, name: String, description: String, iconName: String) {
+
+    init(id: String, name: String, details: String, iconName: String) {
         self.id = id
         self.name = name
-        self.description = description
+        self.details = details
+        self.earnedAt = nil
         self.iconName = iconName
     }
 }
